@@ -8,10 +8,16 @@
 //   {{unit:<concept>}}    how the language writes a unit concept: Tl, tsp
 //   {{unitPlural:<concept>}}  the plural of it: Prisen, pinches
 //
+// {{rule:<id>}} is not the pack's: the knowledge loader fills it with the value of a rule of
+// device-limits.json, so the pack leaves it as it is.
+//
 // A placeholder the pack cannot fill is an error, so a pack that lacks a phrase the neutral
 // files use fails when it is loaded, not in the middle of a prompt.
 
 import { LocalePackError, UNIT_CONCEPTS, type LocalePack, type UnitConcept } from "./pack.js";
+
+// Filled by the knowledge loader, not by the pack.
+export const RULE = "rule";
 
 const PLACEHOLDER = /\{\{([A-Za-z]+)(?::([A-Za-z0-9_]+))?\}\}/g;
 
@@ -61,6 +67,7 @@ export function placeholderValue(pack: LocalePack, kind: string, id?: string): s
 export function missingPlaceholders(text: string, pack: LocalePack): string[] {
   const missing = new Set<string>();
   for (const match of text.matchAll(PLACEHOLDER)) {
+    if (match[1] === RULE) continue;
     if (placeholderValue(pack, match[1] ?? "", match[2]) === null) missing.add(match[0]);
   }
   return [...missing];
@@ -81,7 +88,8 @@ export function fillPlaceholders(
   }
   // A value that ends a sentence itself ("Msp.") takes the full stop that follows it.
   const withStop = new RegExp(`${PLACEHOLDER.source}(\\.?)`, "g");
-  return text.replace(withStop, (_match, kind: string, id: string | undefined, stop: string) => {
+  return text.replace(withStop, (match, kind: string, id: string | undefined, stop: string) => {
+    if (kind === RULE) return match;
     const value = placeholderValue(pack, kind, id) ?? "";
     return stop && value.endsWith(".") ? value : `${value}${stop}`;
   });

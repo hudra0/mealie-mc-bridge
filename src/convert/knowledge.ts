@@ -365,6 +365,20 @@ function heatUpThresholds(timing: TimingModel): HeatUpThresholds {
   return { errorFactor: factorOf(error?.condition, "heatup_too_short"), minTemperature };
 }
 
+// Fills {{rule:<id>}} with the value of a device-limits.json rule, so a number the prompt
+// quotes is the number the checks use. An unknown id or a rule without a value fails.
+function fillRules(text: string, recommended: RecommendedLimits, file: string): string {
+  return text.replace(/\{\{rule:([A-Za-z0-9_]+)\}\}/g, (_match, id: string) => {
+    const value = recommended.rules.find((rule) => rule.id === id)?.value;
+    if (value === undefined) {
+      throw new KnowledgeError(
+        `${file} uses {{rule:${id}}}, which device-limits.json has no value for`,
+      );
+    }
+    return String(value);
+  });
+}
+
 export interface KnowledgeTexts {
   techniques: string;
   timing: string;
@@ -494,7 +508,10 @@ export function buildKnowledge(
     units: { ...pack.units, densities: neutralUnits.densities },
     recommended,
     cookTimes,
-    promptRules: markdown(fill(F.promptRules)(files.promptRules), F.promptRules),
+    promptRules: markdown(
+      fillRules(fill(F.promptRules)(files.promptRules), recommended, F.promptRules),
+      F.promptRules,
+    ),
     languageRules: fill(`locales/${pack.locale}/prompt-rules.md`)(pack.promptRules),
     heatUp: heatUpThresholds(timing),
     massLimits,

@@ -185,6 +185,17 @@ describe("loadKnowledge", () => {
     expect(() => build({ ...base, cookTimes: JSON.stringify(twice) })).toThrow("listed twice");
   });
 
+  it("fills rule values into the prompt rules and refuses an unknown rule", async () => {
+    expect(knowledge.promptRules).toContain(
+      "with the blade turning below speed 7 (never with turbo",
+    );
+    expect(knowledge.promptRules).not.toContain("{{rule:");
+    const base = await texts();
+    expect(() =>
+      build({ ...base, promptRules: `${base.promptRules}\n- {{rule:no_such_rule}}` }),
+    ).toThrow("{{rule:no_such_rule}}, which device-limits.json has no value for");
+  });
+
   it("rejects a placeholder the pack cannot fill and a missing standard phrase", async () => {
     const base = await texts();
     expect(() =>

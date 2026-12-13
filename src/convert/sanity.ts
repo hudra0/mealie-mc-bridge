@@ -23,6 +23,7 @@ import type { CookHint } from "./cook-hints.js";
 import {
   massLimit,
   phrase,
+  ruleCorrection,
   ruleEvidence,
   ruleValue,
   techniqueById,
@@ -414,6 +415,7 @@ export const massBindingRule: SanityRule = {
     const weakSeconds = ruleValue(knowledge, "mass_binding_weak_seconds");
     const boundSpeed = ruleValue(knowledge, "mass_binding_bound_speed");
     const liquidShare = ruleValue(knowledge, "mass_binding_liquid_share");
+    const bindMax = massLimit(knowledge, "mass_bind_max").grams;
     const text = knowledge.text;
     const findings: Finding[] = [];
     for (const { step, before, index } of traces) {
@@ -427,12 +429,16 @@ export const massBindingRule: SanityRule = {
       if (before.liquidGrams >= liquidShare * before.grams) continue;
       const shapedLater = traces
         .slice(index + 1)
-        .some((trace) => trace.step.kind === "text" && text.shaping.test(trace.text));
+        .some(
+          (trace) =>
+            trace.step.kind === "text" &&
+            text.shaping.test(trace.text.replace(text.shapingExceptions, " ")),
+        );
       if (!shapedLater && !before.massBase) continue;
       findings.push(
         nudge(
           stepPath(index),
-          `${stepLabel(index, step)} mixes a firm mass at speed ${step.speed} for ${seconds(step)} s after its binders went in; the blade barely moves such a mass. Bind it at speed 5-6 for 10-20 s (speed 8 for a smooth mass), then push down with the spatula and add an optional repeat; potato dough at speed 4 for 30 s plus speed 6 for 5 s; minced meat with kneading_soft_dough. Above mass_bind_max of the Timing section bind it in two halves, or by hand in a bowl when the source mixes it by hand (${ruleEvidence(knowledge, "mass_binding_weak_speed")})`,
+          `${stepLabel(index, step)} mixes a firm mass at speed ${step.speed} for ${seconds(step)} s after its binders went in; at speed ${weakSpeed} or lower for ${weakSeconds} s or less the blade barely moves such a mass. Instead ${ruleCorrection(knowledge, "mass_binding_weak_speed")}. A mass over ${bindMax} g (mass_bind_max) is bound in two halves, or by hand in a bowl when the source mixes it by hand (${ruleEvidence(knowledge, "mass_binding_weak_speed")})`,
           { key: "weakBinding", params: { step: index + 1 } },
         ),
       );

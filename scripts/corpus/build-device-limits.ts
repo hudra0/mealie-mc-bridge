@@ -593,6 +593,8 @@ export function buildDeviceLimits(input: DeviceLimitsInput) {
           "corpus:analyze-masses",
           "field report: a lentil mass did not move at speed 3 for 30 s",
         ],
+        correction:
+          "bind a shaped mass of cooked legumes, grains or vegetables at speed 5-6 for 10-20 s (speed 8 for a smooth mass), then push it down with the spatula and add an optional repeat; potato dough at speed 4 for 30 s, then speed 6 for 5 s; raw minced meat or fish with kneading_soft_dough for 60-90 s",
         corpus:
           "0 of 25 official cold masses of cooked starch, legumes or vegetables and 0 of 28 raw meat or fish masses start binding with such a step; 10 of 147 official masses do, all soft, creamy or doughs, and 5 more use it later to fold herbs into a mass already bound at speed 4 or more.",
       },

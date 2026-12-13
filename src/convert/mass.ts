@@ -115,6 +115,16 @@ export function hasAny(text: TextRules, source: string, stems: readonly string[]
   return text.matchScore(text.nameKeys(source), stems) > 0;
 }
 
+// Whether a text names one of the foods (stems of the output language) as the head of a word:
+// the whole word or its last part, so "Berglinsen" and "Weizenmehl" count, but "Bohnenkraut"
+// (savory, a herb) does not. hasAny also accepts a leading part.
+export function namesFood(text: TextRules, source: string, stems: readonly string[]): boolean {
+  const words = text.words(source).map(text.stem);
+  return stems.some((stem) =>
+    words.some((word) => word === stem || (stem.length >= 4 && word.endsWith(stem))),
+  );
+}
+
 // Grams per millilitre for a food name; water-like when nothing matches. The density words
 // of every pack count, so a source ingredient in another language finds its density too.
 export function densityOf(text: TextRules, food: string, units: UnitsKnowledge): number {
@@ -462,8 +472,10 @@ export function traceBowl(
   let position = 0;
   // What kind of food went in: a dry binder, or the base of a shaped mass.
   const markKinds = (label: string) => {
-    if (hasAny(text, label, text.binderWords)) state.binderStep = position;
-    if (hasAny(text, label, text.massBaseWords)) state.massBase = true;
+    if (namesFood(text, label, text.binderWords)) state.binderStep = position;
+    if (namesFood(text, label.replace(text.massBaseExceptions, " "), text.massBaseWords)) {
+      state.massBase = true;
+    }
   };
   const addContents = (grams: number, label: string, temperature = room) => {
     markKinds(label);

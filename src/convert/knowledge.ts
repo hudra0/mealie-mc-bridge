@@ -169,6 +169,8 @@ const recommendedFileSchema = z.looseObject({
       value: z.number().optional(),
       severity: z.string().optional(),
       corpus: z.string().optional(),
+      // What a check asks for instead, for its message.
+      correction: z.string().optional(),
     }),
   ),
 });
@@ -276,6 +278,7 @@ export const REQUIRED_MASS_LIMITS = [
   "turbo_bowl_max",
   "flour_max_per_knead",
   "steaming_liquid_min",
+  "mass_bind_max",
 ] as const;
 export type RequiredMassLimit = (typeof REQUIRED_MASS_LIMITS)[number];
 export const REQUIRED_RULES = [
@@ -567,6 +570,11 @@ export function ruleValue(knowledge: Knowledge, id: RequiredRule): number {
   const value = knowledge.recommended.rules.find((rule) => rule.id === id)?.value;
   if (value === undefined) throw new KnowledgeError(`rule ${id} is missing`);
   return value;
+}
+
+// What a recommended-limit rule asks for instead, for messages; empty when it says nothing.
+export function ruleCorrection(knowledge: Knowledge, id: string): string {
+  return knowledge.recommended.rules.find((rule) => rule.id === id)?.correction ?? "";
 }
 
 // The corpus evidence of a recommended-limit rule, for messages; empty when it has none.

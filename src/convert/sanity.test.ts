@@ -485,6 +485,59 @@ describe("mass_binding", () => {
     expect(run(massBindingRule, [scale(300, "Zucker"), crumbs, manual(0, 30, 3)])).toEqual(clean);
   });
 
+  it("does not take moulds, vanilla beans or savory for a shaped mass", () => {
+    const sugar = scale(300, "Zucker");
+    const flour = scale(200, "Mehl");
+    expect(
+      run(massBindingRule, [sugar, flour, manual(0, 20, 3), text("Den Teig in die Formen füllen.")])
+        .nudges,
+    ).toEqual([]);
+    expect(
+      run(massBindingRule, [scale(20, "Bohnenkraut"), flour, manual(0, 20, 3)]).nudges,
+    ).toEqual([]);
+    expect(
+      run(
+        massBindingRule,
+        [
+          scale(10, "vanilla bean", "into the blender jug"),
+          scale(200, "flour", "into the blender jug"),
+          manual(0, 20, 3),
+        ],
+        [],
+        { knowledge: englishKnowledge },
+      ).nudges,
+    ).toEqual([]);
+    // The head of a compound still counts.
+    expect(
+      run(massBindingRule, [scale(500, "Kidneybohnen"), flour, manual(0, 20, 3)]).nudges,
+    ).toHaveLength(1);
+    expect(
+      run(massBindingRule, [sugar, flour, manual(0, 20, 3), text("Kugeln formen.")]).nudges,
+    ).toHaveLength(1);
+  });
+
+  it("reads its thresholds from the knowledge base, with exact boundaries", () => {
+    const base = [lentils, crumbs];
+    expect(run(massBindingRule, [...base, manual(0, 30, 3)]).nudges).toHaveLength(1);
+    expect(run(massBindingRule, [...base, manual(0, 31, 3)]).nudges).toEqual([]);
+    expect(run(massBindingRule, [...base, manual(0, 30, 4)]).nudges).toEqual([]);
+    // Bound at speed 4 before: folding afterwards is fine; speed 3 before is not binding.
+    expect(run(massBindingRule, [...base, manual(0, 10, 4), manual(0, 20, 3)]).nudges).toEqual([]);
+    expect(run(massBindingRule, [...base, manual(0, 10, 3), manual(0, 20, 3)]).nudges).toHaveLength(
+      2,
+    );
+    // Liquid share 0.3 of the weighed contents: 900 + 120 + 437 g water is just under, 438 g not.
+    expect(
+      run(massBindingRule, [...base, scale(437, "Wasser"), manual(0, 20, 3)]).nudges,
+    ).toHaveLength(1);
+    expect(run(massBindingRule, [...base, scale(438, "Wasser"), manual(0, 20, 3)]).nudges).toEqual(
+      [],
+    );
+    const message = run(massBindingRule, [...base, manual(0, 30, 3)]).nudges[0]?.message ?? "";
+    expect(message).toContain("at speed 3 or lower for 30 s or less");
+    expect(message).toContain("over 1250 g (mass_bind_max)");
+  });
+
   it("forgets the binder when the bowl is emptied", () => {
     const steps = [lentils, crumbs, text("Die Masse umfüllen."), lentils, manual(0, 30, 3), shape];
     expect(run(massBindingRule, steps).nudges).toEqual([]);

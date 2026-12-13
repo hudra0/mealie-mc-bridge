@@ -49,6 +49,8 @@ export interface TextRules {
   hot: RegExp;
   whisk: WhiskRules;
   measuringCup: MeasuringCupRules;
+  // The steamer attachment: the word for it and its fit and remove verbs, all global.
+  steamer: { accessory: RegExp; fit: RegExp; remove: RegExp };
   splashGuard: RegExp;
   shapingExceptions: RegExp;
   massBaseExceptions: RegExp;
@@ -184,6 +186,11 @@ export function createTextRules(
         `(?:\\d|[½¼¾]|${p.measuringCupPhrases.asMeasure.map(phraseSource).join("|") || "(?!)"})\\s*$`,
         "iu",
       ),
+    },
+    steamer: {
+      accessory: globalRegex(phraseRegex(p.steamerPhrases.accessory)),
+      fit: globalRegex(phraseRegex(p.steamerPhrases.fit)),
+      remove: globalRegex(phraseRegex(p.steamerPhrases.remove)),
     },
     splashGuard: phraseRegex(p.splashGuardPhrases),
     shaping: phraseRegex(p.shapingPhrases),

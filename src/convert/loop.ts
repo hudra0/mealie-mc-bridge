@@ -230,13 +230,23 @@ export function createConverter(options: ConverterOptions): Converter {
           errors = [{ path: "(answer)", message: parsed.message }];
         } else {
           lastJson = parsed.text;
-          // The cup goes back in before chopping without a correction round (repair.ts).
+          // The recipe states the cup once, and the cup goes back in before chopping, without a
+          // correction round (repair.ts).
           const cupRepair = insertMeasuringCupSteps(parsed.value, knowledge);
-          if (cupRepair.inserted.length > 0) {
+          if (cupRepair.first !== null) {
             logger.info(
-              { ...job, attempt, steps: cupRepair.inserted.map((index) => index + 1) },
+              { ...job, attempt, step: cupRepair.first + 1 },
+              "stated the measuring cup before the first working step",
+            );
+          }
+          const putBack = cupRepair.inserted.filter((index) => index !== cupRepair.first);
+          if (putBack.length > 0) {
+            logger.info(
+              { ...job, attempt, steps: putBack.map((index) => index + 1) },
               "inserted a measuring cup step before chopping",
             );
+          }
+          if (cupRepair.inserted.length > 0) {
             // A correction round sees the recipe the step paths of the findings refer to.
             lastJson = JSON.stringify(parsed.value);
           }

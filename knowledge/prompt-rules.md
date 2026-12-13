@@ -27,7 +27,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Standard phrases
 
-- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+- Measuring cup: it sits in the lid by default. State it once before the first working step ("{{phrase:measuringCupIn}}", or "{{phrase:measuringCupOut}}" when that step is the roasting program), then only when its state changes, each phrase in its own text step.
   - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
   - "{{phrase:measuringCupOut}}" before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning below speed {{rule:measuring_cup_chop_speed}} (never with turbo; at that speed or more pour them onto the lid with the cup in), and for whipping with the whisk while watching.
   - "{{phrase:measuringCupOut}}" together with "{{phrase:basketSplashGuard}}" only when liquid should boil off: reducing, jam, chutney, risotto.

@@ -231,6 +231,13 @@ export const packPhrasesSchema = z.looseObject({
   // verbs that put it in or take it out (they also take off the splash guard), the word for
   // "without", negations that cancel the part, the words that join two actions in one
   // sentence, and the words before the cup that make it a measure ("ein Messbecher Wasser").
+  // The steamer attachment, read per part of a sentence like the cup: the word for it and the
+  // verbs that set it on the bowl or take it off. With it fitted, the cup is not used.
+  steamerPhrases: z.looseObject({
+    accessory: phraseList.min(1),
+    fit: phraseList.min(1),
+    remove: phraseList.min(1),
+  }),
   measuringCupPhrases: z.looseObject({
     accessory: phraseList.min(1),
     insert: phraseList.min(1),

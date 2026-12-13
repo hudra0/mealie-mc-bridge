@@ -351,24 +351,53 @@ function partEvent(text: TextRules, part: string): CupEvent | null {
   );
   if (mentions.length === 0) return null;
   if (has(cup.without, part)) return "out";
-  let best: { event: "in" | "out"; distance: number } | null = null;
-  for (const [event, pattern] of [
+  return nearestVerb(part, mentions, [
     ["in", cup.insert],
     ["out", cup.remove],
-  ] as const) {
+  ]);
+}
+
+// The event of the verb nearest to one of the mentions, or null without a verb.
+function nearestVerb<E extends string>(
+  part: string,
+  mentions: readonly RegExpMatchArray[],
+  verbs: readonly (readonly [E, RegExp])[],
+): E | null {
+  let best: { event: E; distance: number } | null = null;
+  for (const [event, pattern] of verbs) {
     for (const verb of part.matchAll(pattern)) {
       for (const mention of mentions) {
-        // The gap between the two words, so the verb right next to the cup wins.
+        const at = mention.index ?? 0;
+        const verbAt = verb.index ?? 0;
+        // The gap between the two words, so the verb right next to the accessory wins.
         const distance = Math.max(
           0,
-          verb.index - (mention.index + mention[0].length),
-          mention.index - (verb.index + verb[0].length),
+          verbAt - (at + mention[0].length),
+          at - (verbAt + verb[0].length),
         );
         if (!best || distance < best.distance) best = { event, distance };
       }
     }
   }
   return best?.event ?? null;
+}
+
+// Whether a step text sets the steamer attachment on ("on") or takes it off ("off"); null
+// when it does neither. Read per part of a sentence like the cup, the last action wins.
+// "Im Dampfgaraufsatz verteilen" has no fit or remove verb and changes nothing.
+export function steamerChange(text: TextRules, source: string): "on" | "off" | null {
+  let result: "on" | "off" | null = null;
+  for (const part of source.split(text.measuringCup.parts)) {
+    if (has(text.measuringCup.negation, part)) continue;
+    const mentions = [...part.matchAll(text.steamer.accessory)];
+    if (mentions.length === 0) continue;
+    const event = nearestVerb(part, mentions, [
+      ["on", text.steamer.fit],
+      ["off", text.steamer.remove],
+    ]);
+    if (event !== null) result = event;
+  }
+  return result;
 }
 
 export function cupEvents(text: TextRules, source: string): CupEvent[] {

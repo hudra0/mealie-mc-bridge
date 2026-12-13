@@ -111,6 +111,11 @@
     "fit": ["einsetzen", "aufsetzen", "einstecken", "anbringen"],
     "remove": ["entfernen", "abnehmen", "herausnehmen", "entnehmen"]
   },
+  "steamerPhrases": {
+    "accessory": ["dampfgaraufsatz", "dampfgarer"],
+    "fit": ["setzen", "aufgesetzt", "stellen"],
+    "remove": ["nehmen", "genommen", "entfernen"]
+  },
   "measuringCupPhrases": {
     "accessory": ["messbecher"],
     "insert": ["setzen", "eingesetzt", "aufgesetzt", "stecken", "verschließen", "verschliessen"],

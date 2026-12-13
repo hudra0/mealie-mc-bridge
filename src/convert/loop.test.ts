@@ -201,6 +201,42 @@ describe("createConverter", () => {
     );
   });
 
+  it("states the cup before the first working step and corrects on the repaired recipe", async () => {
+    const silent = (speed: number) =>
+      soupWith((_, step) => {
+        step(0).description =
+          "Zwiebel schälen und halbieren, Knoblauch schälen und beides in den Mixbehälter geben.";
+        step(4).speed = speed;
+      });
+    const { generator, calls } = fakeGenerator([silent(5), silent(1)]);
+    const { log, info } = logger();
+    const result = await converter(generator, { logger: log }).convert(request);
+    expect(result.attempts).toBe(2);
+    // The inserted step shifts the sauté from steps[4] to steps[5]; the correction round sees
+    // the repaired answer, so the path and the previous JSON agree.
+    expect(calls[1]?.feedback?.errors.map((issue) => issue.path)).toEqual([
+      "servingSize.steps[5].speed",
+    ]);
+    const previous = JSON.parse(calls[1]?.feedback?.previousJson ?? "{}") as SoupJson;
+    expect(previous.servingSize.steps[1]).toMatchObject({
+      kind: "text",
+      description: "Den Messbecher in den Deckel einsetzen.",
+    });
+    expect(previous.servingSize.steps[5]).toMatchObject({ kind: "customized", speed: 5 });
+    const steps = result.recipe.servingSize.steps;
+    expect(steps[1]).toMatchObject({ kind: "text", title: "Messbecher einsetzen" });
+    expect(
+      steps.filter(
+        (step) =>
+          "description" in step && step.description === "Den Messbecher in den Deckel einsetzen.",
+      ),
+    ).toHaveLength(1);
+    expect(info).toHaveBeenCalledWith(
+      expect.objectContaining({ step: 2 }),
+      "stated the measuring cup before the first working step",
+    );
+  });
+
   it("never reports a nudge as an error of a failed conversion", async () => {
     const both = soupWith((_, step) => {
       step(0).title = "Zwiebel schälen und halbieren, Knoblauch schälen";

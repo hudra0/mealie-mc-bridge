@@ -1,5 +1,52 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`buildSystemPrompt > carries the rule documents, the technique table and the timing and unit rules 1`] = `
+[
+  "Cook times of official recipes, one row per food, method and piece size, in minutes of heated time from adding the food to the end of its stage, heating up included; "at most" is the longest usual time, and a rough guide rests on fewer than 10 official recipes:",
+  "",
+  "- Potatoes | method: cooking basket, steaming program, 500-1000 g water in the bowl; pieces: halved, quartered or up to 4 cm | typical 15-20 min, at most 25; 30 with the doneness check",
+  "- Potatoes | method: bowl, simmered with the liquid; pieces: 2-3 cm pieces | typical 20-25 min, at most 40",
+  "- Potatoes | method: steamer attachment; pieces: halved or quartered | typical 20 min, at most 35",
+  "- Carrots | method: steamer attachment or cooking basket; pieces: slices or up to 2 cm | typical 15-18 min, at most 20; 30 for 3-4 cm pieces",
+  "- Carrots and other root vegetables in a soup or sauce | method: bowl, simmered; pieces: chopped by the machine or up to 2 cm | typical 20-25 min, at most 40; the dish sets this time; the vegetable is soft sooner",
+  "- Bell pepper, zucchini | method: bowl, simmered; pieces: pieces | typical 15-20 min, at most 30",
+  "- Bell pepper, zucchini | method: steamer attachment; pieces: up to 2 cm | typical 17-23 min, at most 30",
+  "- Broccoli, cauliflower | method: steamer attachment; pieces: florets | typical 13-17 min, at most 25 (rough guide)",
+  "- Pumpkin | method: bowl, simmered; pieces: chopped or cubes | typical 15 min, at most 25",
+  "- Kohlrabi, green beans | method: bowl or steamer attachment; pieces: pieces | typical 20-25 min, at most 30 (rough guide)",
+  "- Red cabbage, white cabbage, savoy | method: bowl, braised; pieces: strips | typical 30 min, at most 60",
+  "- Red or yellow lentils | method: bowl or cooking basket; pieces: dried | typical 10-15 min, at most 20 (rough guide)",
+  "- Brown, green or Pardina lentils | method: bowl or cooking basket, 100 °C; pieces: dried | typical 20-25 min, at most 35; 30-35 at 90-95 °C; the doneness check may add up to 15 (rough guide)",
+  "- Split peas, dried beans (soaked) | method: bowl, simmered; pieces: dried | typical 60 min, at most 110 (rough guide)",
+  "- Canned legumes | method: bowl, heated through; pieces: drained | typical 5-10 min, at most 20",
+  "- Long-grain or basmati rice | method: cooking basket, steaming program | typical 15 min, at most 20",
+  "- Risotto rice | method: bowl, sautéing included | typical 20-22 min, at most 27",
+  "- Milk rice | method: bowl, in milk | typical 40-45 min, at most 55 (rough guide)",
+  "- Dry pasta | method: bowl, into boiling liquid | typical 10 min, at most 14; the package time, at most 4 more",
+  "- Eggs, hard-boiled | method: cooking basket, 500 g water; pieces: whole | typical 14 min, at most 15",
+  "- Eggs | method: steamer attachment, 1000 g water; pieces: whole | typical 15 min, at most 25",
+  "- Chicken breast | method: bowl or steamer attachment; pieces: pieces or fillet | typical 15-16 min, at most 30",
+  "- Fish fillet | method: steamer attachment; pieces: fillet | typical 15 min, at most 20",
+  "- Minced meat sauce | method: bowl, simmered | typical 25 min, at most 40",
+  "- Beef or pork for stewing | method: bowl, braised; pieces: 2-4 cm cubes | typical 60-65 min, at most 95 (rough guide)",
+  "- Apples, pears for compote | method: bowl; pieces: pieces | typical 10-15 min, at most 20; jam and chutney 60 or more",
+  "",
+  "Liquid per gram of dry food cooked in the bowl, in g/g. Grams of liquid (water, stock, milk, cream, wine) per gram of the dry food cooked in the bowl, over its whole stage. Passata and canned tomatoes count as liquid.:",
+  "",
+  "- Risotto rice: 2.4-3",
+  "- Long-grain rice, liquid fully absorbed: 1.6 (rough guide)",
+  "- Milk rice (milk): 4.2-4.7 (rough guide)",
+  "- Red lentils: 2.4-4 (2.4 for a stew, 4.0 for a soup) (rough guide)",
+  "- Brown, green or Pardina lentils: 3-4 (rough guide)",
+  "- Split peas, dried beans (soaked): 2.4-4 (rough guide)",
+  "- Pasta cooked in its sauce (one-pot): 2.6",
+  "- Pasta drained after cooking: 3.8 (rough guide)",
+  "- Semolina or polenta porridge: 4.5-7.8 (rough guide)",
+  "- Oat porridge: 4.2 (member recipes only (7)) (rough guide)",
+  "- Quinoa, millet, bulgur, couscous: 2-3.8 (millet 2.0, quinoa drained 3.8) (rough guide)",
+]
+`;
+
 exports[`buildSystemPrompt > has the sections in their fixed order 1`] = `
 [
   "# Role and goal",
@@ -235,7 +282,8 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 - Keep the method of the source recipe. Add a step only when the machine cannot run the source correctly without it, and never one that changes the dish. Drop no technique the source has.
   - Allowed, and expected where the machine needs it: measuring cup, whisk and basket handling; scale steps, and a weighed amount for liquid the source leaves open; pushing down with the spatula and a repeat run; transferring and emptying the bowl; a bring-to-the-boil step for food that must go into boiling liquid; cutting food the source cooks whole to a size the bowl can cook (potatoes into 2-3 cm pieces); splitting a batch that exceeds a bowl or mass limit; the doneness check with its optional extension; another way of combining a mass when the blade cannot do what the source does by hand. Name every added step that changes how the cook works in reviewHints; routine handling such as the cup or the scale needs no hint.
-  - Not allowed, because it changes the dish or only copies what official recipes usually do: an added sauté, toasting, searing or reducing step; an added resting, soaking, chilling or freezing time, even a short one before frying or baking; extra ingredients; a cooking method other than the source's when the source's method works on the machine.
+  - Not allowed, because it changes the dish or only copies what official recipes usually do: an added sauté, toasting, searing or reducing step; an added resting, soaking, chilling or freezing time, even a short one before frying or baking; extra ingredients; a cooking method other than the source's when the source's method works on the machine. This covers only steps the source mentions nowhere.
+  - The notes and tips of the source are part of it. A step a note or tip recommends (chill the shaped patties before frying, say) may be kept: as a text step when the note states it as part of the method, otherwise as a reviewHint. It is not an added step.
   - So change only what the machine requires: program, speed and time, the measuring cup, weighed amounts, the bowl limits, piece sizes and the doneness check.
 - Write in the official MC style: short text steps tell the cook what to do, working steps let the machine do it. A main dish has about 20-25 steps: roughly half text steps, a quarter scale steps and a fifth working steps.
 - Put one or two text or scale steps before every working step. They say what goes in, how much, how it is cut and which accessory changes. Two working steps in a row only for a continued phase, such as a second cooking stage.
@@ -281,7 +329,7 @@ These sequences show the usual order in official recipes for the steps a source 
 - Yeast dough: dissolve the yeast at 37 °C, then add the flour and knead; rising happens outside the machine. Short crust: one short kneading step.
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
-- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): when the source rests the mass, a text step names its resting time before shaping; when it does not, add no rest and say in reviewHints that official recipes let such a mass rest 20-30 minutes. The shaping step names the piece size or count, and they cook "in leicht siedendem Wasser".
+- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): when the source rests the mass (in its steps, notes or tips), a text step names its resting time before shaping; when it does not, add no rest and say in reviewHints that official recipes let such a mass rest 20-30 minutes. The shaping step names the piece size or count, and they cook "in leicht siedendem Wasser".
 - Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 
@@ -310,7 +358,7 @@ These sequences show the usual order in official recipes for the steps a source 
 - Raw minced meat or fish with egg and breadcrumbs (meatballs, patties, meatloaf): kneading_soft_dough for 60-90 s, reverse at speed 2-3 for 30-60 s, or speed 3-4 for 30-60 s.
 - Herbs, pieces and delicate ingredients go in after binding: speed 3, or reverse at speed 2-3, for 10-20 s, or by hand with the spatula. When the mass is so firm it would not move, they go into the binding step instead.
 - A mass heavier than mass_bind_max of the Timing section does not bind well in one run: bind it in two halves, or, preferably when the source itself mixes the mass by hand in a bowl, transfer the prepared food to a bowl and write the mixing by hand as an explicit text step. Mix by hand as well when pieces must stay whole (soaked bread cubes) or the base is riced potato.
-- Resting follows the source: keep a resting time the source gives, as a text step after the transfer. When the source has none, add no resting or chilling, not even until the next step; when breadcrumbs, semolina, couscous or oats bind the mass, write a reviewHint that official recipes let such a mass rest 10-15 minutes before shaping. Advice for a mass that is too wet or too dry (a little more of the source's binder, or a little water) may go into the transfer or shaping step.
+- Resting and chilling follow the source, its notes and tips included: keep a time the source gives, as a text step after the transfer or the shaping. When the source mentions none anywhere, add no resting or chilling, not even until the next step; when breadcrumbs, semolina, couscous or oats bind the mass, write a reviewHint that official recipes let such a mass rest 10-15 minutes before shaping. Advice for a mass that is too wet or too dry (a little more of the source's binder, or a little water) may go into the transfer or shaping step.
 - Shaping follows the source (count or size of the pieces, wet hands) in a text step.
 
 ## Sautéing and roasting
@@ -335,7 +383,8 @@ These sequences show the usual order in official recipes for the steps a source 
 
 ## Cooking times and doneness
 
-- A cooking time the source states is the total heated time of that stage, heating up included: program it as it is and add no heat-up time. For a range ("25-30 minutes") program the lower end. When the source gives no number ("until soft"), take the cook-time table of the Timing section. Food the machine chopped, or pieces of 2 cm or less, never needs more than the table value.
+- A cooking time the source states is the total heated time of that stage, heating up included: program it as it is and add no heat-up time. For a range ("25-30 minutes") program the lower end. Food the machine chopped, or pieces of 2 cm or less, never needs more than the table value.
+- When the source gives no number ("until soft"), take the cook-time table of the Timing section: the row of that food and method. For a food the table does not list, take the row of the most similar food (same family, similar density and piece size: sweet potato like potatoes, parsnip or celeriac like carrots, turkey breast like chicken breast, eggplant like zucchini) and name the reference in reviewHints. When several foods cook in one stage, the slowest one sets the time. Use the typical value; go towards the upper bound only for larger pieces than the row names or a fuller bowl, and never below the typical value because the pieces merely look small.
 - Add a separate bring-to-the-boil step only for food that must go into boiling liquid: pasta, gnocchi and dumplings, semolina or polenta stirred into hot milk or stock, eggs or fish that go into simmering liquid. It lasts about 1.5 × tMin. Everything else starts cold together with its liquid; its cooking time already covers heating up.
 - Doneness check: after potatoes, legumes, rice, grains or cabbage cook to doneness in the bowl or the basket, and whenever the source gives a range or says "until done", add a text step asking the cook to check (whether the lentils are soft, say), then the text step "Bei Bedarf den nächsten Schritt ausführen, ansonsten überspringen.", then one optional working step with the same settings: 3-5 min, or the difference to the upper end of the source range, at most 15 min for dried legumes. It carries the same sourceMinutes as the main step.
 - Weigh cooking liquid; never write "cover with water". When the source leaves the amount open, choose grams from the liquid ratios of the Timing section (the typical value) for food that cooks in the liquid, or 500 g of water under the basket for stages up to 20 min and 1000 g otherwise. Add it with a scale step and name the estimate in reviewHints.
@@ -427,7 +476,8 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 - Keep the method of the source recipe. Add a step only when the machine cannot run the source correctly without it, and never one that changes the dish. Drop no technique the source has.
   - Allowed, and expected where the machine needs it: measuring cup, whisk and basket handling; scale steps, and a weighed amount for liquid the source leaves open; pushing down with the spatula and a repeat run; transferring and emptying the bowl; a bring-to-the-boil step for food that must go into boiling liquid; cutting food the source cooks whole to a size the bowl can cook (potatoes into 2-3 cm pieces); splitting a batch that exceeds a bowl or mass limit; the doneness check with its optional extension; another way of combining a mass when the blade cannot do what the source does by hand. Name every added step that changes how the cook works in reviewHints; routine handling such as the cup or the scale needs no hint.
-  - Not allowed, because it changes the dish or only copies what official recipes usually do: an added sauté, toasting, searing or reducing step; an added resting, soaking, chilling or freezing time, even a short one before frying or baking; extra ingredients; a cooking method other than the source's when the source's method works on the machine.
+  - Not allowed, because it changes the dish or only copies what official recipes usually do: an added sauté, toasting, searing or reducing step; an added resting, soaking, chilling or freezing time, even a short one before frying or baking; extra ingredients; a cooking method other than the source's when the source's method works on the machine. This covers only steps the source mentions nowhere.
+  - The notes and tips of the source are part of it. A step a note or tip recommends (chill the shaped patties before frying, say) may be kept: as a text step when the note states it as part of the method, otherwise as a reviewHint. It is not an added step.
   - So change only what the machine requires: program, speed and time, the measuring cup, weighed amounts, the bowl limits, piece sizes and the doneness check.
 - Write in the official MC style: short text steps tell the cook what to do, working steps let the machine do it. A main dish has about 20-25 steps: roughly half text steps, a quarter scale steps and a fifth working steps.
 - Put one or two text or scale steps before every working step. They say what goes in, how much, how it is cut and which accessory changes. Two working steps in a row only for a continued phase, such as a second cooking stage.
@@ -473,7 +523,7 @@ These sequences show the usual order in official recipes for the steps a source 
 - Yeast dough: dissolve the yeast at 37 °C, then add the flour and knead; rising happens outside the machine. Short crust: one short kneading step.
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
-- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): when the source rests the mass, a text step names its resting time before shaping; when it does not, add no rest and say in reviewHints that official recipes let such a mass rest 20-30 minutes. The shaping step names the piece size or count, and they cook "in gently simmering water".
+- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): when the source rests the mass (in its steps, notes or tips), a text step names its resting time before shaping; when it does not, add no rest and say in reviewHints that official recipes let such a mass rest 20-30 minutes. The shaping step names the piece size or count, and they cook "in gently simmering water".
 - Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 
@@ -502,7 +552,7 @@ These sequences show the usual order in official recipes for the steps a source 
 - Raw minced meat or fish with egg and breadcrumbs (meatballs, patties, meatloaf): kneading_soft_dough for 60-90 s, reverse at speed 2-3 for 30-60 s, or speed 3-4 for 30-60 s.
 - Herbs, pieces and delicate ingredients go in after binding: speed 3, or reverse at speed 2-3, for 10-20 s, or by hand with the spatula. When the mass is so firm it would not move, they go into the binding step instead.
 - A mass heavier than mass_bind_max of the Timing section does not bind well in one run: bind it in two halves, or, preferably when the source itself mixes the mass by hand in a bowl, transfer the prepared food to a bowl and write the mixing by hand as an explicit text step. Mix by hand as well when pieces must stay whole (soaked bread cubes) or the base is riced potato.
-- Resting follows the source: keep a resting time the source gives, as a text step after the transfer. When the source has none, add no resting or chilling, not even until the next step; when breadcrumbs, semolina, couscous or oats bind the mass, write a reviewHint that official recipes let such a mass rest 10-15 minutes before shaping. Advice for a mass that is too wet or too dry (a little more of the source's binder, or a little water) may go into the transfer or shaping step.
+- Resting and chilling follow the source, its notes and tips included: keep a time the source gives, as a text step after the transfer or the shaping. When the source mentions none anywhere, add no resting or chilling, not even until the next step; when breadcrumbs, semolina, couscous or oats bind the mass, write a reviewHint that official recipes let such a mass rest 10-15 minutes before shaping. Advice for a mass that is too wet or too dry (a little more of the source's binder, or a little water) may go into the transfer or shaping step.
 - Shaping follows the source (count or size of the pieces, wet hands) in a text step.
 
 ## Sautéing and roasting
@@ -527,7 +577,8 @@ These sequences show the usual order in official recipes for the steps a source 
 
 ## Cooking times and doneness
 
-- A cooking time the source states is the total heated time of that stage, heating up included: program it as it is and add no heat-up time. For a range ("25-30 minutes") program the lower end. When the source gives no number ("until soft"), take the cook-time table of the Timing section. Food the machine chopped, or pieces of 2 cm or less, never needs more than the table value.
+- A cooking time the source states is the total heated time of that stage, heating up included: program it as it is and add no heat-up time. For a range ("25-30 minutes") program the lower end. Food the machine chopped, or pieces of 2 cm or less, never needs more than the table value.
+- When the source gives no number ("until soft"), take the cook-time table of the Timing section: the row of that food and method. For a food the table does not list, take the row of the most similar food (same family, similar density and piece size: sweet potato like potatoes, parsnip or celeriac like carrots, turkey breast like chicken breast, eggplant like zucchini) and name the reference in reviewHints. When several foods cook in one stage, the slowest one sets the time. Use the typical value; go towards the upper bound only for larger pieces than the row names or a fuller bowl, and never below the typical value because the pieces merely look small.
 - Add a separate bring-to-the-boil step only for food that must go into boiling liquid: pasta, gnocchi and dumplings, semolina or polenta stirred into hot milk or stock, eggs or fish that go into simmering liquid. It lasts about 1.5 × tMin. Everything else starts cold together with its liquid; its cooking time already covers heating up.
 - Doneness check: after potatoes, legumes, rice, grains or cabbage cook to doneness in the bowl or the basket, and whenever the source gives a range or says "until done", add a text step asking the cook to check (whether the lentils are soft, say), then the text step "Carry out the next step if necessary; otherwise, skip it.", then one optional working step with the same settings: 3-5 min, or the difference to the upper end of the source range, at most 15 min for dried legumes. It carries the same sourceMinutes as the main step.
 - Weigh cooking liquid; never write "cover with water". When the source leaves the amount open, choose grams from the liquid ratios of the Timing section (the typical value) for food that cooks in the liquid, or 500 g of water under the basket for stages up to 20 min and 1000 g otherwise. Add it with a scale step and name the estimate in reviewHints.

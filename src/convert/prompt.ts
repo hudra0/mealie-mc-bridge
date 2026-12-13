@@ -392,16 +392,16 @@ const ROUGH = " (rough guide)";
 // The cook-time table and the liquid ratios of cook-times.json, for the Timing section.
 export function cookTimeLines(table: Knowledge["cookTimes"]): string[] {
   const times = table.cookTimes.map((row) => {
-    const what = [row.food, row.method, row.pieces].filter((part) => part !== "").join(", ");
+    const pieces = row.pieces === "" ? "" : `; pieces: ${row.pieces}`;
     const note = row.note ? `; ${row.note}` : "";
-    return `- ${what}: ${span(row.typicalMinutes)} min, at most ${row.upperMinutes}${note}${row.thin ? ROUGH : ""}`;
+    return `- ${row.food} | method: ${row.method}${pieces} | typical ${span(row.typicalMinutes)} min, at most ${row.upperMinutes}${note}${row.thin ? ROUGH : ""}`;
   });
   const ratios = table.liquidRatios.rows.map((row) => {
     const note = row.note ? ` (${row.note})` : "";
     return `- ${row.food}: ${span(row.typicalRatio)}${note}${row.thin ? ROUGH : ""}`;
   });
   return [
-    'Cook times of official recipes, in minutes of heated time from adding the food to the end of its stage, heating up included; "at most" is the longest usual time, and a rough guide rests on fewer than 10 official recipes:',
+    'Cook times of official recipes, one row per food, method and piece size, in minutes of heated time from adding the food to the end of its stage, heating up included; "at most" is the longest usual time, and a rough guide rests on fewer than 10 official recipes:',
     "",
     ...times,
     "",

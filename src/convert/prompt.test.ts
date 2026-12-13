@@ -6,6 +6,7 @@ import { STEP_KINDS } from "../recipe/schema.js";
 import { testKnowledge } from "../testing/locale.js";
 import { loadKnowledge, ruleValue, selectTechniques, techniqueById } from "./knowledge.js";
 import {
+  cookTimeLines,
   SYSTEM_SECTIONS,
   MIN_FORMULA_R2,
   buildSystemPrompt,
@@ -106,10 +107,14 @@ describe("buildSystemPrompt", () => {
     expect(system).not.toContain("2.3 × tMin");
     expect(system).not.toContain("0.87");
     expect(system).toContain(
-      "- Potatoes, bowl, simmered with the liquid, 2-3 cm pieces: 20-25 min, at most 40",
+      "- Potatoes | method: bowl, simmered with the liquid; pieces: 2-3 cm pieces | typical 20-25 min, at most 40",
     );
     expect(system).toContain(
-      "- Brown, green or Pardina lentils, bowl or cooking basket, 100 °C, dried: 20-25 min, at most 35; 30-35 at 90-95 °C; the doneness check may add up to 15 (rough guide)",
+      "- Brown, green or Pardina lentils | method: bowl or cooking basket, 100 °C; pieces: dried | typical 20-25 min, at most 35; 30-35 at 90-95 °C; the doneness check may add up to 15 (rough guide)",
+    );
+    expect(cookTimeLines(knowledge.cookTimes)).toMatchSnapshot();
+    expect(system).toContain(
+      "- Risotto rice | method: bowl, sautéing included | typical 20-22 min, at most 27",
     );
     expect(system).toContain("- Risotto rice: 2.4-3\n");
     expect(system).toContain("sourceMinutes on every program step");

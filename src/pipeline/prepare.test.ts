@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { NormalizedIngredient } from "../ingredients/index.js";
-import { limits, mealieRecipe } from "../testing/fakes.js";
+import { conversionResult, convertedRecipe, limits, mealieRecipe } from "../testing/fakes.js";
 import { deLocale } from "../testing/locale.js";
 import {
   catalogNameHints,
+  checkConverted,
   conversionRequest,
   prepareRecipe,
   type CategoryPlan,
@@ -14,6 +15,17 @@ const emptyPlan: CategoryPlan = {
   matches: [],
   hints: [],
 };
+
+describe("checkConverted", () => {
+  it("keeps the converter's review hints as they are, without adding the recipe's again", () => {
+    const hints = Array.from({ length: 20 }, (_, i) => `Hinweis ${i}`);
+    const result = conversionResult({
+      reviewHints: [...hints, " Hinweis 0 "],
+      recipe: convertedRecipe({ reviewHints: ["Vom Modell, vom Konverter verdrängt"] }),
+    });
+    expect(checkConverted(result, emptyPlan, limits).reviewHints).toEqual(hints);
+  });
+});
 
 const line = (index: number, food: string): NormalizedIngredient => ({
   index,

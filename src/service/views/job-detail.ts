@@ -61,8 +61,11 @@ export function storedNotes(job: Pick<Job, "conversion">): { hints: string[]; wa
   if (!result || typeof result !== "object") return { hints: [], warnings: [] };
   const record = result as { reviewHints?: unknown; warnings?: unknown; recipe?: unknown };
   const recipe = record.recipe as { reviewHints?: unknown } | undefined;
+  // The converter's list owns the hints and their cap; the recipe's own only stands in for a
+  // stored result without one.
+  const hints = Array.isArray(record.reviewHints) ? record.reviewHints : recipe?.reviewHints;
   return {
-    hints: [...new Set([...texts(record.reviewHints), ...texts(recipe?.reviewHints)])],
+    hints: [...new Set(texts(hints))],
     warnings: texts(record.warnings),
   };
 }

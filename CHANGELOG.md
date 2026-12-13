@@ -7,7 +7,7 @@ The project follows [semantic versioning](https://semver.org). A tag `vX.Y.Z` bu
 ### What to do
 
 - **A custom `KNOWLEDGE_DIR`** must be updated from the repository's `knowledge/` folder: this version reads the new file `cook-times.json`, new rule ids in `device-limits.json` (`measuring_cup_*`, `source_time_*`, `long_step_*`, `mass_binding_*`), the mass limit `mass_bind_max` in `timing-model.json`, and new phrases and word groups in each locale pack's `phrases.json` (`measuringCupInTitle`, `nextStepIfNeeded`, `measuringCupPhrases`, `splashGuardPhrases`, `shapingPhrases`, `shapingExceptions`, `massBaseExceptions`, the `binder` and `massBase` ingredient words, `cookHints`). An outdated folder fails at start with a message naming what is missing.
-- **Rollback:** results stored by this version carry `sourceMinutes` on their steps, which 0.4.1 cannot read. After going back to 0.4.1, a retry or resend of such a job converts the recipe again.
+- **Rollback:** results stored by this version carry `sourceMinutes` on their steps, which 0.4.1 cannot read. After going back to 0.4.1, a retry of such a job fails validation once and drops the stored result; the next retry converts the recipe again.
 
 ### Changed
 

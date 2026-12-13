@@ -472,7 +472,7 @@ To rebuild it from your own crawl of the public recipe API (no account needed):
 
 ```sh
 npm run corpus:crawl            # 1 request/s, resumable, writes local/corpus/
-npm run corpus:analyze          # normalizes and runs the five analyzers
+npm run corpus:analyze          # normalizes and runs the eight analyzers
 npm run corpus:build-knowledge  # writes the neutral files and the de-DE pack
 npm run corpus:build-knowledge -- --check   # compare instead of writing
 ```

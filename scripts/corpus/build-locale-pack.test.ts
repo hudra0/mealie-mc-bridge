@@ -61,7 +61,7 @@ describe("locale corpora", () => {
     expect(() => parseOptions({}, ["--nope"])).toThrow("unknown argument: --nope");
   });
 
-  it("runs the normalizer before the five analyzers", () => {
+  it("runs the normalizer before the eight analyzers", () => {
     expect(STAGES.map(([name]) => name)).toEqual([
       "normalize",
       "analyze-modes",
@@ -69,6 +69,9 @@ describe("locale corpora", () => {
       "analyze-structure",
       "analyze-ingredients",
       "analyze-timing",
+      "analyze-measuring-cup",
+      "analyze-cook-times",
+      "analyze-masses",
     ]);
   });
 });

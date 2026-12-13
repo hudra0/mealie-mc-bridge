@@ -251,7 +251,7 @@ describe("heat_up", () => {
 
 describe("source_time", () => {
   const water = [scale(500, "Wasser")];
-  const step = (seconds: number, sourceMinutes: number | null) =>
+  const step = (seconds: number, sourceMinutes: number) =>
     manual(100, seconds, 1, { sourceMinutes });
 
   it("nudges a heated step well over the time the source states, with a hint", () => {
@@ -268,7 +268,8 @@ describe("source_time", () => {
 
   it("allows five minutes over the stated time and steps without one", () => {
     expect(run(sourceTimeRule, [...water, step(2100, 30)]).nudges).toEqual([]);
-    expect(run(sourceTimeRule, [...water, step(2400, null)]).nudges).toEqual([]);
+    // 0 means the source states no time.
+    expect(run(sourceTimeRule, [...water, step(2400, 0)]).nudges).toEqual([]);
     expect(run(sourceTimeRule, [...water, manual(100, 2400, 1)]).nudges).toEqual([]);
   });
 

@@ -34,6 +34,7 @@ export const SCHEMA_LIMITS = {
   ingredientUnit: { max: 30 },
   reviewHints: { max: 20, itemMax: 200 },
   ingredientMapping: { max: 200 },
+  sourceMinutes: { max: 1440 },
 } as const;
 
 const L = SCHEMA_LIMITS;
@@ -62,15 +63,24 @@ const temperature = int("temperature")
   .describe("Temperature in °C, 0 for no heating");
 // Provenance the model reports and a plausibility rule checks, like ingredientMapping: the
 // longest time the source states for what the step does. Not sent to Monsieur Cuisine. A
-// missing value counts as null, so answers stored before the field existed still load.
+// plain integer, so the structured-output schemas get no extra union type: 0 means the
+// source states no time. A missing value means the same, so answers stored before the field
+// existed still load; read it with statedSourceMinutes.
 const sourceMinutes = z
   .number()
+  .int("sourceMinutes must be a whole number")
   .min(0, "sourceMinutes must not be negative")
-  .nullable()
+  .max(L.sourceMinutes.max, `sourceMinutes must be at most ${L.sourceMinutes.max}`)
   .optional()
   .describe(
-    "The longest time in minutes the source states for the process this step performs (upper end of a range), null when the source states none. Not sent to the device.",
+    "The longest time in whole minutes the source states for the process this step performs (upper end of a range); 0 when the source states none. Not sent to the device.",
   );
+
+// The source time of a step, or null when the source states none (0 or missing).
+export function statedSourceMinutes(step: object): number | null {
+  const value = (step as { sourceMinutes?: unknown }).sourceMinutes;
+  return typeof value === "number" && value > 0 ? value : null;
+}
 
 export const TextStepSchema = z
   .strictObject({

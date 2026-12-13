@@ -17,7 +17,7 @@
 
 import type { NormalizedIngredient } from "../ingredients/index.js";
 import type { DeviceLimits } from "../recipe/limits.js";
-import type { RecipeInput, RecipeStep } from "../recipe/schema.js";
+import { statedSourceMinutes, type RecipeInput, type RecipeStep } from "../recipe/schema.js";
 import type { ValidationIssue } from "../recipe/validate.js";
 import type { CookHint } from "./cook-hints.js";
 import {
@@ -181,9 +181,8 @@ export const heatUpRule: SanityRule = {
   },
 };
 
-// The source time a step reports (sourceMinutes), or null.
-const sourceMinutesOf = (step: RecipeStep): number | null =>
-  "sourceMinutes" in step && typeof step.sourceMinutes === "number" ? step.sourceMinutes : null;
+// The source time a step reports (sourceMinutes), or null when the source states none.
+const sourceMinutesOf = (step: RecipeStep): number | null => statedSourceMinutes(step);
 
 // The longest a heated step may run for the time the source states: that time plus the slack
 // of device-limits.json, and at least tMin plus a little when the bowl cannot be heated in

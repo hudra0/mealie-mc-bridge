@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadDeviceLimits } from "./limits.js";
 import { MACHINE_STEP_KINDS } from "./modes.js";
-import { RecipeInputSchema, STEP_KINDS, StepSchema, recipeInputJsonSchema } from "./schema.js";
+import {
+  RecipeInputSchema,
+  STEP_KINDS,
+  StepSchema,
+  recipeInputJsonSchema,
+  statedSourceMinutes,
+} from "./schema.js";
 
 type Json = Record<string, unknown>;
 
@@ -296,11 +302,21 @@ describe("recipeInputJsonSchema", () => {
     const step = { kind: "customized", title: "Kochen", temperature: 100, minutes: 25, seconds: 0 };
     const manual = { ...step, speed: 1, rotation: "left" };
     expect(StepSchema.parse(manual)).toEqual(manual);
-    expect(StepSchema.parse({ ...manual, sourceMinutes: null })).toMatchObject({
-      sourceMinutes: null,
-    });
     expect(StepSchema.parse({ ...manual, sourceMinutes: 30 })).toMatchObject({ sourceMinutes: 30 });
-    expect(StepSchema.safeParse({ ...manual, sourceMinutes: -1 }).success).toBe(false);
+    for (const bad of [-1, 1441, 12.5, null]) {
+      expect(StepSchema.safeParse({ ...manual, sourceMinutes: bad }).success, String(bad)).toBe(
+        false,
+      );
+    }
+    expect(StepSchema.safeParse({ ...manual, sourceMinutes: 1440 }).success).toBe(true);
+    // 0 and a missing value both mean the source states no time.
+    expect(statedSourceMinutes(StepSchema.parse({ ...manual, sourceMinutes: 0 }))).toBeNull();
+    expect(statedSourceMinutes(StepSchema.parse(manual))).toBeNull();
+    expect(statedSourceMinutes(StepSchema.parse({ ...manual, sourceMinutes: 30 }))).toBe(30);
+    // A plain integer: no union type in the schema the model sees.
+    const customized = variants.find((variant) => kindOf(variant) === "customized");
+    expect(customized?.properties.sourceMinutes).toMatchObject({ type: "integer", maximum: 1440 });
+    expect(customized?.properties.sourceMinutes).not.toHaveProperty("anyOf");
   });
 
   it("names no unit or serving words of one language, so every locale can use it", () => {

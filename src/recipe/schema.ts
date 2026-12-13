@@ -34,6 +34,7 @@ export const SCHEMA_LIMITS = {
   ingredientUnit: { max: 30 },
   reviewHints: { max: 20, itemMax: 200 },
   ingredientMapping: { max: 200 },
+  sourceMinutes: { max: 1440 },
 } as const;
 
 const L = SCHEMA_LIMITS;
@@ -60,6 +61,26 @@ const seconds = int("seconds")
 const temperature = int("temperature")
   .min(0, "temperature must not be negative")
   .describe("Temperature in °C, 0 for no heating");
+// Provenance the model reports and a plausibility rule checks, like ingredientMapping: the
+// longest time the source states for what the step does. Not sent to Monsieur Cuisine. A
+// plain integer, so the structured-output schemas get no extra union type: 0 means the
+// source states no time. A missing value means the same, so answers stored before the field
+// existed still load; read it with statedSourceMinutes.
+const sourceMinutes = z
+  .number()
+  .int("sourceMinutes must be a whole number")
+  .min(0, "sourceMinutes must not be negative")
+  .max(L.sourceMinutes.max, `sourceMinutes must be at most ${L.sourceMinutes.max}`)
+  .optional()
+  .describe(
+    "The longest time in whole minutes the source states for the process this step performs (upper end of a range); 0 when the source states none. Not sent to the device.",
+  );
+
+// The source time of a step, or null when the source states none (0 or missing).
+export function statedSourceMinutes(step: object): number | null {
+  const value = (step as { sourceMinutes?: unknown }).sourceMinutes;
+  return typeof value === "number" && value > 0 ? value : null;
+}
 
 export const TextStepSchema = z
   .strictObject({
@@ -86,6 +107,7 @@ export const CustomizedStepSchema = z
       .describe(
         "Set to butterfly_whisk while the whisk attachment is fitted; the speed limit drops. Not sent to the device.",
       ),
+    sourceMinutes,
   })
   .describe("Manual cooking: temperature, time, speed and rotation");
 
@@ -95,13 +117,21 @@ export const RoastingStepSchema = z.strictObject({
   temperature,
   minutes,
   seconds,
+  sourceMinutes,
 });
 
 const timedStep = <K extends string>(kind: K) =>
-  z.strictObject({ kind: z.literal(kind), title: stepTitle, minutes, seconds });
+  z.strictObject({ kind: z.literal(kind), title: stepTitle, minutes, seconds, sourceMinutes });
 
 const heatedStep = <K extends string>(kind: K) =>
-  z.strictObject({ kind: z.literal(kind), title: stepTitle, temperature, minutes, seconds });
+  z.strictObject({
+    kind: z.literal(kind),
+    title: stepTitle,
+    temperature,
+    minutes,
+    seconds,
+    sourceMinutes,
+  });
 
 export const SteamingStepSchema = timedStep("steaming");
 export const KneadingSolidDoughStepSchema = timedStep("kneading_solid_dough");
@@ -310,6 +340,15 @@ export function recipeInputJsonSchema(
   const topProps = (schema.properties ?? {}) as Record<string, JsonNode>;
   const mappingItem = topProps.ingredientMapping?.items as JsonNode | undefined;
   if (mappingItem) mappingItem.required = ["name", "inputIndex"];
+  // The model reports sourceMinutes on every step that has it, null when the source is silent.
+  const stepsNode = ((topProps.servingSize?.properties ?? {}) as Record<string, JsonNode>).steps;
+  const variants = (stepsNode?.items ?? {}) as { oneOf?: JsonNode[]; anyOf?: JsonNode[] };
+  for (const variant of variants.oneOf ?? variants.anyOf ?? []) {
+    const properties = (variant.properties ?? {}) as Record<string, JsonNode>;
+    if (!properties.sourceMinutes) continue;
+    const required = Array.isArray(variant.required) ? (variant.required as string[]) : [];
+    if (!required.includes("sourceMinutes")) variant.required = [...required, "sourceMinutes"];
+  }
   if (options.locale && topProps.locale) {
     delete topProps.locale.pattern;
     topProps.locale.enum = [options.locale];

@@ -115,6 +115,16 @@ export function hasAny(text: TextRules, source: string, stems: readonly string[]
   return text.matchScore(text.nameKeys(source), stems) > 0;
 }
 
+// Whether a text names one of the foods (stems of the output language) as the head of a word:
+// the whole word or its last part, so "Berglinsen" and "Weizenmehl" count, but "Bohnenkraut"
+// (savory, a herb) does not. hasAny also accepts a leading part.
+export function namesFood(text: TextRules, source: string, stems: readonly string[]): boolean {
+  const words = text.words(source).map(text.stem);
+  return stems.some((stem) =>
+    words.some((word) => word === stem || (stem.length >= 4 && word.endsWith(stem))),
+  );
+}
+
 // Grams per millilitre for a food name; water-like when nothing matches. The density words
 // of every pack count, so a source ingredient in another language finds its density too.
 export function densityOf(text: TextRules, food: string, units: UnitsKnowledge): number {
@@ -268,6 +278,14 @@ export interface BowlState {
   // the mixing temperature (known grams only).
   temperature: number;
   whisk: boolean;
+  // The measuring cup in the lid opening: in unless a text step took it out.
+  measuringCup: "in" | "out";
+  // The cooking basket sits on the lid as a splash guard (the cup is out then).
+  splashGuard: boolean;
+  // The last step that added a dry binder since the bowl was emptied, or null.
+  binderStep: number | null;
+  // The bowl holds food a shaped mass is made of (legumes, potatoes, grains, minced meat).
+  massBase: boolean;
 }
 
 export interface StepTrace {
@@ -303,7 +321,78 @@ const emptyBowl = (temperature: number): BowlState => ({
   foaming: false,
   temperature,
   whisk: false,
+  measuringCup: "in",
+  splashGuard: false,
+  binderStep: null,
+  massBase: false,
 });
+
+// What a step text does to the measuring cup and the splash guard, in text order. Each part
+// of a sentence (split at punctuation and at joining words such as "und") is one action:
+// - a part that names the splash guard puts it on ("guard", the cup is out then), or takes
+//   it off ("unguard") when it also has a remove verb or the word for "without";
+// - a part that names the cup takes it out ("out") with the word for "without", else takes
+//   the insert or remove verb nearest to the cup word;
+// - a negated part, a cup named as a measure ("ein Messbecher Wasser") and a part without a
+//   verb change nothing.
+// Apply the events in order: the last one wins.
+export type CupEvent = "in" | "out" | "guard" | "unguard";
+
+const has = (pattern: RegExp, text: string) => text.search(pattern) !== -1;
+
+function partEvent(text: TextRules, part: string): CupEvent | null {
+  const cup = text.measuringCup;
+  if (has(cup.negation, part)) return null;
+  if (has(text.splashGuard, part)) {
+    return has(cup.without, part) || has(cup.remove, part) ? "unguard" : "guard";
+  }
+  const mentions = [...part.matchAll(cup.accessory)].filter(
+    (mention) => !cup.asMeasure.test(part.slice(0, mention.index)),
+  );
+  if (mentions.length === 0) return null;
+  if (has(cup.without, part)) return "out";
+  let best: { event: "in" | "out"; distance: number } | null = null;
+  for (const [event, pattern] of [
+    ["in", cup.insert],
+    ["out", cup.remove],
+  ] as const) {
+    for (const verb of part.matchAll(pattern)) {
+      for (const mention of mentions) {
+        // The gap between the two words, so the verb right next to the cup wins.
+        const distance = Math.max(
+          0,
+          verb.index - (mention.index + mention[0].length),
+          mention.index - (verb.index + verb[0].length),
+        );
+        if (!best || distance < best.distance) best = { event, distance };
+      }
+    }
+  }
+  return best?.event ?? null;
+}
+
+export function cupEvents(text: TextRules, source: string): CupEvent[] {
+  return source.split(text.measuringCup.parts).flatMap((part) => {
+    const event = part === undefined ? null : partEvent(text, part);
+    return event === null ? [] : [event];
+  });
+}
+
+// The cup state and the splash guard after a step text.
+export function applyCupText(
+  text: TextRules,
+  source: string,
+  state: Pick<BowlState, "measuringCup" | "splashGuard">,
+): Pick<BowlState, "measuringCup" | "splashGuard"> {
+  let { measuringCup, splashGuard } = state;
+  for (const event of cupEvents(text, source)) {
+    if (event === "in") [measuringCup, splashGuard] = ["in", false];
+    else if (event === "out") measuringCup = "out";
+    else if (event === "guard") [measuringCup, splashGuard] = ["out", true];
+    else splashGuard = false;
+  }
+  return { measuringCup, splashGuard };
+}
 
 // The temperature after adding grams at addedTemperature (room temperature, or
 // HOT_ADDITION_C for a hot addition) to the contents.
@@ -380,7 +469,16 @@ export function traceBowl(
   let state: BowlState = emptyBowl(room);
   const traces: StepTrace[] = [];
 
+  let position = 0;
+  // What kind of food went in: a dry binder, or the base of a shaped mass.
+  const markKinds = (label: string) => {
+    if (namesFood(text, label, text.binderWords)) state.binderStep = position;
+    if (namesFood(text, label.replace(text.massBaseExceptions, " "), text.massBaseWords)) {
+      state.massBase = true;
+    }
+  };
   const addContents = (grams: number, label: string, temperature = room) => {
+    markKinds(label);
     state.temperature = mixedTemperature(state.grams, state.temperature, grams, temperature);
     state.grams += grams;
     if (hasAny(text, label, text.flourWords)) state.flourGrams += grams;
@@ -388,13 +486,16 @@ export function traceBowl(
     if (hasAny(text, label, text.foamingWords)) state.foaming = true;
   };
 
-  recipe.servingSize.steps.forEach((step, position) => {
+  recipe.servingSize.steps.forEach((step, index) => {
+    position = index;
     const before = { ...state };
     const source = stepText(step);
     const added = text.hot.test(source) ? HOT_ADDITION_C : room;
     if (step.kind === "text") {
       if (text.emptying.test(source)) {
-        state = { ...emptyBowl(room), whisk: state.whisk };
+        // Emptying the bowl takes the basket off the lid (the splash guard ends) but leaves the
+        // cup as it was: the next step that needs it in still has to say so.
+        state = { ...emptyBowl(room), whisk: state.whisk, measuringCup: state.measuringCup };
         fromText.clear();
       } else if (text.cooling.test(source)) {
         state.temperature = room;
@@ -403,6 +504,7 @@ export function traceBowl(
         if (text.whisk.remove.test(source)) state.whisk = false;
         else if (text.whisk.fit.test(source)) state.whisk = true;
       }
+      Object.assign(state, applyCupText(text, source, state));
       if (text.adding.test(source)) {
         const outside = text.outsideBowl.test(source);
         const mentions = amountMentions(text, source);
@@ -419,6 +521,7 @@ export function traceBowl(
             ? gramsFor(text, stated.amount, stated.unit, entry.name, units)
             : itemGrams(knowledge, links, item, inputs);
           if (grams === null) {
+            markKinds(entry.name);
             state.unknown = true;
             if (hasAny(text, entry.name, text.liquidWords)) state.liquidUnknown = true;
             if (hasAny(text, entry.name, text.foamingWords)) state.foaming = true;

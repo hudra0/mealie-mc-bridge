@@ -385,12 +385,38 @@ const byTemperature = (
     .map(([temperature, value]) => `${temperature} °C ${rangeText(value, "s")}`)
     .join("; ");
 
+const span = ([low, high]: readonly [number, number]) =>
+  low === high ? `${low}` : `${low}-${high}`;
+const ROUGH = " (rough guide)";
+
+// The cook-time table and the liquid ratios of cook-times.json, for the Timing section.
+export function cookTimeLines(table: Knowledge["cookTimes"]): string[] {
+  const times = table.cookTimes.map((row) => {
+    const pieces = row.pieces === "" ? "" : `; pieces: ${row.pieces}`;
+    const note = row.note ? `; ${row.note}` : "";
+    return `- ${row.food} | method: ${row.method}${pieces} | typical ${span(row.typicalMinutes)} min, at most ${row.upperMinutes}${note}${row.thin ? ROUGH : ""}`;
+  });
+  const ratios = table.liquidRatios.rows.map((row) => {
+    const note = row.note ? ` (${row.note})` : "";
+    return `- ${row.food}: ${span(row.typicalRatio)}${note}${row.thin ? ROUGH : ""}`;
+  });
+  return [
+    'Cook times of official recipes, one row per food, method and piece size, in minutes of heated time from adding the food to the end of its stage, heating up included; "at most" is the longest usual time, and a rough guide rests on fewer than 10 official recipes:',
+    "",
+    ...times,
+    "",
+    `Liquid per gram of dry food cooked in the bowl, in g/g${table.liquidRatios.note ? `. ${table.liquidRatios.note}` : ""}:`,
+    "",
+    ...ratios,
+  ];
+}
+
 function timingSection(knowledge: Knowledge): string {
   const t = knowledge.timing;
   const c = t.constants;
   const h = knowledge.heatUp;
   const lines = [
-    `- Heat-up: tMin = grams / 1000 × ${c.heatCapacityJoulePerKgKelvin} × (min(T, 100) − ${c.startTemperatureC}) / (${c.heaterWatts} × ${c.efficiency}) seconds, about ${t.functions.tMinSeconds.secondsPerKgToBoil} s per kg of watery contents to the boil. A heated manual step at ${h.minTemperature} °C or more on contents below that temperature must last at least ${h.warningFactor} × tMin; below ${h.errorFactor} × tMin the recipe is rejected.${h.typicalFactor !== undefined ? ` Official first heatings of cold contents run about ${h.typicalFactor} × tMin; that factor is not a target for later steps.` : ""} Cold ingredients added to hot contents cool them to the mixing temperature, and tMin then counts from there for the whole bowl: sautéed onions plus a litre of cold stock need nearly the full heat-up again. Hot additions such as hot stock barely cool the bowl. Steps on contents that are still hot are often shorter than tMin in official recipes; do not pad them. The cooking goal sets the time beyond the heat-up. Roasting does not follow this model.`,
+    `- Heat-up: tMin = grams / 1000 × ${c.heatCapacityJoulePerKgKelvin} × (min(T, 100) − ${c.startTemperatureC}) / (${c.heaterWatts} × ${c.efficiency}) seconds, about ${t.functions.tMinSeconds.secondsPerKgToBoil} s per kg of watery contents to the boil. tMin is the physical minimum to reach the temperature, not a cooking time: a cooking time the source states, or the cook-time table below gives, already includes heating up, so program it as it is and add nothing on top. A heated manual step at ${h.minTemperature} °C or more on contents below that temperature that is shorter than ${h.errorFactor} × tMin is rejected. Cold ingredients added to hot contents cool them to the mixing temperature, and tMin then counts from there for the whole bowl: sautéed onions plus a litre of cold stock need nearly the full heat-up again. Hot additions such as hot stock barely cool the bowl. Steps on contents that are still hot are often shorter than tMin in official recipes; do not pad them. Roasting does not follow this model.`,
   ];
   if (t.manualCooking.note) lines.push(`- Manual cooking: ${t.manualCooking.note}`);
   lines.push(
@@ -415,6 +441,7 @@ function timingSection(knowledge: Knowledge): string {
   ] as const) {
     if (note) lines.push(`- ${name}: ${note}`);
   }
+  lines.push("", ...cookTimeLines(knowledge.cookTimes));
   lines.push("", "Mass limits:", "");
   for (const limit of t.massLimits) {
     const bound =
@@ -501,6 +528,7 @@ function outputSection(limits: DeviceLimits, knowledge: Knowledge): string {
       `- reviewHints: short ${language} notes, at most 200 characters each and 20 in total, for everything guessed, converted with uncertainty or left out. Leave the list empty when nothing is uncertain.`,
       "- ingredientMapping: one entry per ingredient-list name, written exactly as in the list, with the index [i] of the source ingredient line it comes from (the recipe in the user message numbers them), or null for an ingredient the source does not have. Every source line appears at least once.",
       '- Every step has a "kind" from the program list and only the fields of that kind. Set accessory to "butterfly_whisk" on every manual step that runs while the whisk is fitted.',
+      "- sourceMinutes on every program step that has the field: the longest time in minutes the source states for the process this step performs as a whole number (the upper end of a range, so 30 for 25-30 minutes), or 0 when the source states no time for it. The optional extension step of a doneness check carries the same value. It is checked against the step time and never sent to the device.",
       `- A text step title is a short imperative of at most ${ruleValue(knowledge, "text_step_title")} characters that sums the step up; it never repeats the start of the description.`,
       "- Do not set a status, ids or images; the bridge sets them.",
       "- When the user message lists errors in a previous answer, fix every one of them and return the complete corrected recipe, not only the changed parts.",

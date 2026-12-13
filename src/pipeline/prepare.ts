@@ -134,7 +134,8 @@ export interface CheckedRecipe {
   recipe: RecipeInput;
   categories: MergedCategories;
   validation: ValidationResult;
-  // The converter's hints and the recipe's own, without duplicates.
+  // The review hints as the converter gave them (ConversionResult.reviewHints, which owns
+  // the list and its cap): the model's own and the hints for the cook.
   reviewHints: string[];
 }
 
@@ -155,13 +156,7 @@ export function checkConverted(
   const validation = validateRecipeInput(recipe, limits, {
     knownCategoryIds: plan.catalog.categories.map((category) => category.id),
   });
-  const reviewHints = [
-    ...new Set(
-      [...result.reviewHints, ...(result.recipe.reviewHints ?? [])]
-        .map((hint) => hint.trim())
-        .filter(Boolean),
-    ),
-  ];
+  const reviewHints = [...new Set(result.reviewHints.map((hint) => hint.trim()).filter(Boolean))];
   return { recipe: validation.recipe ?? recipe, categories, validation, reviewHints };
 }
 

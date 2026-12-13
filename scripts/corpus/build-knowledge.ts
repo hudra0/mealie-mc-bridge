@@ -23,8 +23,9 @@
 //                                          hand-written fields stay as they are
 //         phrases.json                    the corpus phrase table; the hand-written fields
 //                                          stay as they are
-// knowledge/prompt-rules.md, knowledge/step-patterns.md, knowledge/converter-rules.json and
-// the hand-written pack files (mc.json, technique-aliases.json, prompt-rules.md) are written
+// knowledge/prompt-rules.md, knowledge/step-patterns.md, knowledge/converter-rules.json,
+// knowledge/cook-times.json (from the report of corpus:analyze-cook-times) and the
+// hand-written pack files (mc.json, technique-aliases.json, prompt-rules.md) are written
 // by hand.
 //
 // device-programs.json holds values transcribed from a logged-in capture of the recipe editor

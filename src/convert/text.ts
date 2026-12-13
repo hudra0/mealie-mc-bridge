@@ -7,13 +7,26 @@
 // the active pack. Words read on the source recipe (liquids for cup amounts, "plus more",
 // density words) may be in any language, so those lists join the words of every pack.
 
-import { phraseRegex } from "../locale/matcher.js";
+import { phraseRegex, phraseSource } from "../locale/matcher.js";
 import type { LocalePack, UnitConcept, UnitVocabularyEntry } from "../locale/pack.js";
 
 export interface WhiskRules {
   accessory: RegExp;
   fit: RegExp;
   remove: RegExp;
+}
+
+// The words for the measuring cup (see cupEvents in mass.ts). accessory, insert and remove
+// are global, so every occurrence can be found; parts splits a sentence into its actions;
+// asMeasure matches the word right before the cup when the cup is a measure.
+export interface MeasuringCupRules {
+  accessory: RegExp;
+  insert: RegExp;
+  remove: RegExp;
+  without: RegExp;
+  negation: RegExp;
+  parts: RegExp;
+  asMeasure: RegExp;
 }
 
 export interface TextRules {
@@ -35,6 +48,10 @@ export interface TextRules {
   outsideBowl: RegExp;
   hot: RegExp;
   whisk: WhiskRules;
+  measuringCup: MeasuringCupRules;
+  splashGuard: RegExp;
+  shapingExceptions: RegExp;
+  massBaseExceptions: RegExp;
   // Matches at the start of the words after a number that make it a size, time or setting.
   measureWord: RegExp;
   // The unit words of step texts, longest first, lower case.
@@ -48,6 +65,10 @@ export interface TextRules {
   liquidWords: readonly string[];
   flourWords: readonly string[];
   waterWords: readonly string[];
+  binderWords: readonly string[];
+  massBaseWords: readonly string[];
+  // A text step that shapes a mass by hand.
+  shaping: RegExp;
   // Words of every pack: density key to words, liquids for cups, "plus more" markers.
   densityWords: Readonly<Record<string, readonly string[]>>;
   cupLiquidWords: readonly string[];
@@ -55,6 +76,7 @@ export interface TextRules {
 }
 
 const unique = <T>(items: Iterable<T>) => [...new Set(items)];
+const globalRegex = (pattern: RegExp) => new RegExp(pattern.source, `${pattern.flags}g`);
 
 function spellingsOf(entry: UnitVocabularyEntry): string[] {
   return unique([entry.singular, entry.plural, ...entry.aliases].map((form) => form.toLowerCase()));
@@ -148,6 +170,25 @@ export function createTextRules(
       fit: phraseRegex(p.whiskPhrases.fit),
       remove: phraseRegex(p.whiskPhrases.remove),
     },
+    measuringCup: {
+      accessory: globalRegex(phraseRegex(p.measuringCupPhrases.accessory)),
+      insert: globalRegex(phraseRegex(p.measuringCupPhrases.insert)),
+      remove: globalRegex(phraseRegex(p.measuringCupPhrases.remove)),
+      without: phraseRegex(p.measuringCupPhrases.without),
+      negation: phraseRegex(p.measuringCupPhrases.negation),
+      parts: new RegExp(
+        `[,;:.!?]|\\s(?:${p.measuringCupPhrases.joiners.map(phraseSource).join("|")})\\s`,
+        "iu",
+      ),
+      asMeasure: new RegExp(
+        `(?:\\d|[½¼¾]|${p.measuringCupPhrases.asMeasure.map(phraseSource).join("|") || "(?!)"})\\s*$`,
+        "iu",
+      ),
+    },
+    splashGuard: phraseRegex(p.splashGuardPhrases),
+    shaping: phraseRegex(p.shapingPhrases),
+    shapingExceptions: globalRegex(phraseRegex(p.shapingExceptions)),
+    massBaseExceptions: globalRegex(phraseRegex(p.massBaseExceptions)),
     measureWord: phraseRegex(p.measureWords, { anchored: true }),
     unitWords,
     unitCode: (spelling) => {
@@ -159,6 +200,8 @@ export function createTextRules(
     liquidWords: p.ingredientWords.liquid.map(stem),
     flourWords: p.ingredientWords.flour.map(stem),
     waterWords: p.ingredientWords.water.map(stem),
+    binderWords: p.ingredientWords.binder.map(stem),
+    massBaseWords: p.ingredientWords.massBase.map(stem),
     densityWords,
     cupLiquidWords: unique(
       all.flatMap((source) => source.units.liquidWords.map((w) => w.toLowerCase())),

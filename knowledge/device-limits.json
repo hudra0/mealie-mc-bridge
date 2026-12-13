@@ -104,6 +104,123 @@
       "sources": ["bridge style choice"]
     },
     {
+      "id": "source_time_slack_seconds",
+      "rule": "a heated step runs at most this many seconds longer than the time the source states for it (sourceMinutes, the upper end of a range); when the bowl mass is known, at least tMin plus source_time_heat_up_slack_seconds is allowed",
+      "value": 300,
+      "severity": "nudge",
+      "sources": [
+        "corpus:analyze-cook-times",
+        "field report: lentils done after 20 of 40 programmed minutes"
+      ],
+      "corpus": "61 official cook stages name a package time: programmed a median 2 min longer (1.5 min from cold), 84 % at most 5 min longer."
+    },
+    {
+      "id": "source_time_heat_up_slack_seconds",
+      "rule": "when the stated time is shorter than the physical heat-up time, the step may run tMin plus this many seconds",
+      "value": 120,
+      "severity": "nudge",
+      "sources": ["bridge rule"],
+      "corpus": "A stated time below tMin cannot be programmed as it is; two minutes at the boil cover a short stated time."
+    },
+    {
+      "id": "long_step_temperature",
+      "rule": "long_step_seconds applies to manual steps at this temperature or more",
+      "value": 90,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-cook-times"]
+    },
+    {
+      "id": "long_step_seconds",
+      "rule": "a manual step at long_step_temperature or more runs at most this many seconds, unless the source states a time of long_step_source_minutes or more",
+      "value": 2400,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-cook-times"],
+      "corpus": "22 of 640 official manual steps at 95-100 °C (3.4 %) run longer than 40 min: stewing meat, dried legumes, red cabbage, milk rice and stocks."
+    },
+    {
+      "id": "long_step_source_minutes",
+      "rule": "a stated source time from which long_step_seconds does not apply",
+      "value": 40,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-cook-times"]
+    },
+    {
+      "id": "mass_binding_weak_speed",
+      "rule": "a cold forward manual step at this speed or lower, for at most mass_binding_weak_seconds, does not bind a firm shaped mass after its dry binders went in",
+      "value": 3,
+      "severity": "nudge",
+      "sources": [
+        "corpus:analyze-masses",
+        "field report: a lentil mass did not move at speed 3 for 30 s"
+      ],
+      "correction": "bind a shaped mass of cooked legumes, grains or vegetables at speed 5-6 for 10-20 s (speed 8 for a smooth mass), then push it down with the spatula and add an optional repeat; potato dough at speed 4 for 30 s, then speed 6 for 5 s; raw minced meat or fish with kneading_soft_dough for 60-90 s",
+      "corpus": "0 of 25 official cold masses of cooked starch, legumes or vegetables and 0 of 28 raw meat or fish masses start binding with such a step; 10 of 147 official masses do, all soft, creamy or doughs, and 5 more use it later to fold herbs into a mass already bound at speed 4 or more."
+    },
+    {
+      "id": "mass_binding_weak_seconds",
+      "rule": "the longest step mass_binding_weak_speed applies to",
+      "value": 30,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-masses"],
+      "corpus": "Official binding of patties, falafel and burgers: speed 5-8 for 10-20 s; potato dough speed 4 for 30 s plus speed 6 for 5 s; the kneading program for 45-90 s."
+    },
+    {
+      "id": "mass_binding_bound_speed",
+      "rule": "a manual or turbo step at this speed or more, or a kneading program, after the binders went in counts as binding the mass",
+      "value": 4,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-masses"]
+    },
+    {
+      "id": "mass_binding_liquid_share",
+      "rule": "mass_binding_weak_speed applies only while liquid is less than this share of the weighed bowl contents (otherwise it is a batter or a sauce)",
+      "value": 0.3,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-masses"]
+    },
+    {
+      "id": "measuring_cup_chop_speed",
+      "rule": "turbo, the puree program and cold manual steps at this speed or more run with the measuring cup in",
+      "value": 7,
+      "severity": "error",
+      "sources": ["official recipe guide", "corpus:analyze-measuring-cup"],
+      "corpus": "862 of 863 official cold actions at speed 7 or more or with turbo that state the cup keep it in (turbo 217 of 217, speed 7-10 645 of 646); ramp purées 52 of 52."
+    },
+    {
+      "id": "measuring_cup_roasting",
+      "rule": "the roasting program runs with the measuring cup out",
+      "severity": "nudge",
+      "sources": ["corpus:analyze-measuring-cup"],
+      "corpus": "370 of 372 official roasting actions that state the cup take it out."
+    },
+    {
+      "id": "measuring_cup_open_boil_temperature",
+      "rule": "a manual step at this temperature or more, for at least measuring_cup_open_boil_seconds, with at least measuring_cup_open_boil_liquid grams of liquid in the bowl keeps the measuring cup in, or takes it out only with the cooking basket on the lid as splash guard",
+      "value": 95,
+      "severity": "nudge",
+      "sources": [
+        "corpus:analyze-measuring-cup",
+        "field report: an open 100 °C simmer boiled over"
+      ],
+      "corpus": "Official manual actions at 95 °C or more for 10 min or more with more than 300 g liquid: 126 cup in, 33 out with the basket as splash guard, 31 open without it; at 100 °C for 20 min or more only 3 open."
+    },
+    {
+      "id": "measuring_cup_open_boil_seconds",
+      "rule": "the shortest step measuring_cup_open_boil_temperature applies to",
+      "value": 600,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-measuring-cup"],
+      "corpus": "Open cooking without a splash guard gets no more common with time: at 100 °C for 20 min or more, 51 in, 14 splash guard, 12 open."
+    },
+    {
+      "id": "measuring_cup_open_boil_liquid",
+      "rule": "the least liquid in the bowl, in g, that measuring_cup_open_boil_temperature applies to",
+      "value": 300,
+      "severity": "nudge",
+      "sources": ["corpus:analyze-measuring-cup"],
+      "corpus": "Below 50 g liquid most heated actions are sautéing in fat (cup out in 431 of 699); from 50 g on, about 70 % keep the cup in whatever the amount."
+    },
+    {
       "id": "mass_limits",
       "rule": "bowl, flour, steaming-water and basket limits live in timing-model.json under massLimits"
     }

@@ -1,0 +1,358 @@
+{
+  "description": "Hand-written cook-time and liquid tables for the converter, from the cook-time analysis of the official de-DE recipes (npm run corpus:analyze-cook-times). Minutes are the heated time from adding the food to the end of its stage, heating up included; optional extension steps are not counted. typicalMinutes is the usual range (official median, or the medians of the subgroups), upperMinutes the official p90. thin marks rows with fewer than 10 official stages for at least one of the foods: a rough guide only.",
+  "version": 1,
+  "source": "corpus 2026-10, official recipes only",
+  "cookTimes": [
+    {
+      "id": "potatoes_basket_steam",
+      "food": "Potatoes",
+      "method": "cooking basket, steaming program, 500-1000 g water in the bowl",
+      "pieces": "halved, quartered or up to 4 cm",
+      "typicalMinutes": [15, 20],
+      "upperMinutes": 25,
+      "n": 52,
+      "thin": false,
+      "note": "30 with the doneness check"
+    },
+    {
+      "id": "potatoes_bowl_simmer",
+      "food": "Potatoes",
+      "method": "bowl, simmered with the liquid",
+      "pieces": "2-3 cm pieces",
+      "typicalMinutes": [20, 25],
+      "upperMinutes": 40,
+      "n": 29,
+      "thin": false
+    },
+    {
+      "id": "potatoes_steamer",
+      "food": "Potatoes",
+      "method": "steamer attachment",
+      "pieces": "halved or quartered",
+      "typicalMinutes": [20, 20],
+      "upperMinutes": 35,
+      "n": 18,
+      "thin": false
+    },
+    {
+      "id": "carrots_steamed",
+      "food": "Carrots",
+      "method": "steamer attachment or cooking basket",
+      "pieces": "slices or up to 2 cm",
+      "typicalMinutes": [15, 18],
+      "upperMinutes": 20,
+      "n": 24,
+      "thin": false,
+      "note": "30 for 3-4 cm pieces"
+    },
+    {
+      "id": "root_vegetables_soup",
+      "food": "Carrots and other root vegetables in a soup or sauce",
+      "method": "bowl, simmered",
+      "pieces": "chopped by the machine or up to 2 cm",
+      "typicalMinutes": [20, 25],
+      "upperMinutes": 40,
+      "n": 55,
+      "thin": false,
+      "note": "the dish sets this time; the vegetable is soft sooner"
+    },
+    {
+      "id": "pepper_zucchini_bowl",
+      "food": "Bell pepper, zucchini",
+      "method": "bowl, simmered",
+      "pieces": "pieces",
+      "typicalMinutes": [15, 20],
+      "upperMinutes": 30,
+      "n": 39,
+      "thin": false
+    },
+    {
+      "id": "pepper_zucchini_steamer",
+      "food": "Bell pepper, zucchini",
+      "method": "steamer attachment",
+      "pieces": "up to 2 cm",
+      "typicalMinutes": [17, 23],
+      "upperMinutes": 30,
+      "n": 22,
+      "thin": false
+    },
+    {
+      "id": "broccoli_cauliflower_steamer",
+      "food": "Broccoli, cauliflower",
+      "method": "steamer attachment",
+      "pieces": "florets",
+      "typicalMinutes": [13, 17],
+      "upperMinutes": 25,
+      "n": 15,
+      "thin": true
+    },
+    {
+      "id": "pumpkin_bowl",
+      "food": "Pumpkin",
+      "method": "bowl, simmered",
+      "pieces": "chopped or cubes",
+      "typicalMinutes": [15, 15],
+      "upperMinutes": 25,
+      "n": 11,
+      "thin": false
+    },
+    {
+      "id": "kohlrabi_green_beans",
+      "food": "Kohlrabi, green beans",
+      "method": "bowl or steamer attachment",
+      "pieces": "pieces",
+      "typicalMinutes": [20, 25],
+      "upperMinutes": 30,
+      "n": 17,
+      "thin": true
+    },
+    {
+      "id": "cabbage_braise",
+      "food": "Red cabbage, white cabbage, savoy",
+      "method": "bowl, braised",
+      "pieces": "strips",
+      "typicalMinutes": [30, 30],
+      "upperMinutes": 60,
+      "n": 12,
+      "thin": false
+    },
+    {
+      "id": "red_lentils",
+      "food": "Red or yellow lentils",
+      "method": "bowl or cooking basket",
+      "pieces": "dried",
+      "typicalMinutes": [10, 15],
+      "upperMinutes": 20,
+      "n": 7,
+      "thin": true
+    },
+    {
+      "id": "brown_green_lentils",
+      "food": "Brown, green or Pardina lentils",
+      "method": "bowl or cooking basket, 100 °C",
+      "pieces": "dried",
+      "typicalMinutes": [20, 25],
+      "upperMinutes": 35,
+      "n": 2,
+      "thin": true,
+      "note": "30-35 at 90-95 °C; the doneness check may add up to 15"
+    },
+    {
+      "id": "split_peas_dried_beans",
+      "food": "Split peas, dried beans (soaked)",
+      "method": "bowl, simmered",
+      "pieces": "dried",
+      "typicalMinutes": [60, 60],
+      "upperMinutes": 110,
+      "n": 4,
+      "thin": true
+    },
+    {
+      "id": "canned_legumes",
+      "food": "Canned legumes",
+      "method": "bowl, heated through",
+      "pieces": "drained",
+      "typicalMinutes": [5, 10],
+      "upperMinutes": 20,
+      "n": 10,
+      "thin": false
+    },
+    {
+      "id": "long_grain_rice_basket",
+      "food": "Long-grain or basmati rice",
+      "method": "cooking basket, steaming program",
+      "pieces": "",
+      "typicalMinutes": [15, 15],
+      "upperMinutes": 20,
+      "n": 15,
+      "thin": false
+    },
+    {
+      "id": "risotto_rice",
+      "food": "Risotto rice",
+      "method": "bowl, sautéing included",
+      "pieces": "",
+      "typicalMinutes": [20, 22],
+      "upperMinutes": 27,
+      "n": 14,
+      "thin": false
+    },
+    {
+      "id": "milk_rice",
+      "food": "Milk rice",
+      "method": "bowl, in milk",
+      "pieces": "",
+      "typicalMinutes": [40, 45],
+      "upperMinutes": 55,
+      "n": 4,
+      "thin": true
+    },
+    {
+      "id": "dry_pasta",
+      "food": "Dry pasta",
+      "method": "bowl, into boiling liquid",
+      "pieces": "",
+      "typicalMinutes": [10, 10],
+      "upperMinutes": 14,
+      "n": 24,
+      "thin": false,
+      "note": "the package time, at most 4 more"
+    },
+    {
+      "id": "eggs_basket",
+      "food": "Eggs, hard-boiled",
+      "method": "cooking basket, 500 g water",
+      "pieces": "whole",
+      "typicalMinutes": [14, 14],
+      "upperMinutes": 15,
+      "n": 11,
+      "thin": false
+    },
+    {
+      "id": "eggs_steamer",
+      "food": "Eggs",
+      "method": "steamer attachment, 1000 g water",
+      "pieces": "whole",
+      "typicalMinutes": [15, 15],
+      "upperMinutes": 25,
+      "n": 12,
+      "thin": false
+    },
+    {
+      "id": "chicken_pieces",
+      "food": "Chicken breast",
+      "method": "bowl or steamer attachment",
+      "pieces": "pieces or fillet",
+      "typicalMinutes": [15, 16],
+      "upperMinutes": 30,
+      "n": 33,
+      "thin": false
+    },
+    {
+      "id": "fish_fillet_steamer",
+      "food": "Fish fillet",
+      "method": "steamer attachment",
+      "pieces": "fillet",
+      "typicalMinutes": [15, 15],
+      "upperMinutes": 20,
+      "n": 23,
+      "thin": false
+    },
+    {
+      "id": "minced_meat_sauce",
+      "food": "Minced meat sauce",
+      "method": "bowl, simmered",
+      "pieces": "",
+      "typicalMinutes": [25, 25],
+      "upperMinutes": 40,
+      "n": 17,
+      "thin": false
+    },
+    {
+      "id": "stewing_meat",
+      "food": "Beef or pork for stewing",
+      "method": "bowl, braised",
+      "pieces": "2-4 cm cubes",
+      "typicalMinutes": [60, 65],
+      "upperMinutes": 95,
+      "n": 9,
+      "thin": true
+    },
+    {
+      "id": "apples_pears_compote",
+      "food": "Apples, pears for compote",
+      "method": "bowl",
+      "pieces": "pieces",
+      "typicalMinutes": [10, 15],
+      "upperMinutes": 20,
+      "n": 14,
+      "thin": false,
+      "note": "jam and chutney 60 or more"
+    }
+  ],
+  "liquidRatios": {
+    "note": "Grams of liquid (water, stock, milk, cream, wine) per gram of the dry food cooked in the bowl, over its whole stage. Passata and canned tomatoes count as liquid.",
+    "rows": [
+      {
+        "id": "risotto_rice",
+        "food": "Risotto rice",
+        "typicalRatio": [2.4, 3.0],
+        "n": 10,
+        "thin": false
+      },
+      {
+        "id": "long_grain_rice_absorbed",
+        "food": "Long-grain rice, liquid fully absorbed",
+        "typicalRatio": [1.6, 1.6],
+        "n": 2,
+        "thin": true
+      },
+      {
+        "id": "milk_rice",
+        "food": "Milk rice (milk)",
+        "typicalRatio": [4.2, 4.7],
+        "n": 4,
+        "thin": true
+      },
+      {
+        "id": "red_lentils",
+        "food": "Red lentils",
+        "typicalRatio": [2.4, 4.0],
+        "n": 4,
+        "thin": true,
+        "note": "2.4 for a stew, 4.0 for a soup"
+      },
+      {
+        "id": "brown_green_lentils",
+        "food": "Brown, green or Pardina lentils",
+        "typicalRatio": [3.0, 4.0],
+        "n": 1,
+        "thin": true
+      },
+      {
+        "id": "split_peas_dried_beans",
+        "food": "Split peas, dried beans (soaked)",
+        "typicalRatio": [2.4, 4.0],
+        "n": 3,
+        "thin": true
+      },
+      {
+        "id": "one_pot_pasta",
+        "food": "Pasta cooked in its sauce (one-pot)",
+        "typicalRatio": [2.6, 2.6],
+        "n": 15,
+        "thin": false
+      },
+      {
+        "id": "pasta_drained",
+        "food": "Pasta drained after cooking",
+        "typicalRatio": [3.8, 3.8],
+        "n": 7,
+        "thin": true
+      },
+      {
+        "id": "semolina_polenta",
+        "food": "Semolina or polenta porridge",
+        "typicalRatio": [4.5, 7.8],
+        "n": 3,
+        "thin": true
+      },
+      {
+        "id": "oats",
+        "food": "Oat porridge",
+        "typicalRatio": [4.2, 4.2],
+        "n": 0,
+        "thin": true,
+        "note": "member recipes only (7)"
+      },
+      {
+        "id": "quinoa_millet_bulgur_couscous",
+        "food": "Quinoa, millet, bulgur, couscous",
+        "typicalRatio": [2.0, 3.8],
+        "n": 2,
+        "thin": true,
+        "note": "millet 2.0, quinoa drained 3.8"
+      }
+    ]
+  }
+}

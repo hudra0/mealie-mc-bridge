@@ -1,5 +1,52 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`buildSystemPrompt > carries the rule documents, the technique table and the timing and unit rules 1`] = `
+[
+  "Cook times of official recipes, one row per food, method and piece size, in minutes of heated time from adding the food to the end of its stage, heating up included; "at most" is the longest usual time, and a rough guide rests on fewer than 10 official recipes:",
+  "",
+  "- Potatoes | method: cooking basket, steaming program, 500-1000 g water in the bowl; pieces: halved, quartered or up to 4 cm | typical 15-20 min, at most 25; 30 with the doneness check",
+  "- Potatoes | method: bowl, simmered with the liquid; pieces: 2-3 cm pieces | typical 20-25 min, at most 40",
+  "- Potatoes | method: steamer attachment; pieces: halved or quartered | typical 20 min, at most 35",
+  "- Carrots | method: steamer attachment or cooking basket; pieces: slices or up to 2 cm | typical 15-18 min, at most 20; 30 for 3-4 cm pieces",
+  "- Carrots and other root vegetables in a soup or sauce | method: bowl, simmered; pieces: chopped by the machine or up to 2 cm | typical 20-25 min, at most 40; the dish sets this time; the vegetable is soft sooner",
+  "- Bell pepper, zucchini | method: bowl, simmered; pieces: pieces | typical 15-20 min, at most 30",
+  "- Bell pepper, zucchini | method: steamer attachment; pieces: up to 2 cm | typical 17-23 min, at most 30",
+  "- Broccoli, cauliflower | method: steamer attachment; pieces: florets | typical 13-17 min, at most 25 (rough guide)",
+  "- Pumpkin | method: bowl, simmered; pieces: chopped or cubes | typical 15 min, at most 25",
+  "- Kohlrabi, green beans | method: bowl or steamer attachment; pieces: pieces | typical 20-25 min, at most 30 (rough guide)",
+  "- Red cabbage, white cabbage, savoy | method: bowl, braised; pieces: strips | typical 30 min, at most 60",
+  "- Red or yellow lentils | method: bowl or cooking basket; pieces: dried | typical 10-15 min, at most 20 (rough guide)",
+  "- Brown, green or Pardina lentils | method: bowl or cooking basket, 100 °C; pieces: dried | typical 20-25 min, at most 35; 30-35 at 90-95 °C; the doneness check may add up to 15 (rough guide)",
+  "- Split peas, dried beans (soaked) | method: bowl, simmered; pieces: dried | typical 60 min, at most 110 (rough guide)",
+  "- Canned legumes | method: bowl, heated through; pieces: drained | typical 5-10 min, at most 20",
+  "- Long-grain or basmati rice | method: cooking basket, steaming program | typical 15 min, at most 20",
+  "- Risotto rice | method: bowl, sautéing included | typical 20-22 min, at most 27",
+  "- Milk rice | method: bowl, in milk | typical 40-45 min, at most 55 (rough guide)",
+  "- Dry pasta | method: bowl, into boiling liquid | typical 10 min, at most 14; the package time, at most 4 more",
+  "- Eggs, hard-boiled | method: cooking basket, 500 g water; pieces: whole | typical 14 min, at most 15",
+  "- Eggs | method: steamer attachment, 1000 g water; pieces: whole | typical 15 min, at most 25",
+  "- Chicken breast | method: bowl or steamer attachment; pieces: pieces or fillet | typical 15-16 min, at most 30",
+  "- Fish fillet | method: steamer attachment; pieces: fillet | typical 15 min, at most 20",
+  "- Minced meat sauce | method: bowl, simmered | typical 25 min, at most 40",
+  "- Beef or pork for stewing | method: bowl, braised; pieces: 2-4 cm cubes | typical 60-65 min, at most 95 (rough guide)",
+  "- Apples, pears for compote | method: bowl; pieces: pieces | typical 10-15 min, at most 20; jam and chutney 60 or more",
+  "",
+  "Liquid per gram of dry food cooked in the bowl, in g/g. Grams of liquid (water, stock, milk, cream, wine) per gram of the dry food cooked in the bowl, over its whole stage. Passata and canned tomatoes count as liquid.:",
+  "",
+  "- Risotto rice: 2.4-3",
+  "- Long-grain rice, liquid fully absorbed: 1.6 (rough guide)",
+  "- Milk rice (milk): 4.2-4.7 (rough guide)",
+  "- Red lentils: 2.4-4 (2.4 for a stew, 4.0 for a soup) (rough guide)",
+  "- Brown, green or Pardina lentils: 3-4 (rough guide)",
+  "- Split peas, dried beans (soaked): 2.4-4 (rough guide)",
+  "- Pasta cooked in its sauce (one-pot): 2.6",
+  "- Pasta drained after cooking: 3.8 (rough guide)",
+  "- Semolina or polenta porridge: 4.5-7.8 (rough guide)",
+  "- Oat porridge: 4.2 (member recipes only (7)) (rough guide)",
+  "- Quinoa, millet, bulgur, couscous: 2-3.8 (millet 2.0, quinoa drained 3.8) (rough guide)",
+]
+`;
+
 exports[`buildSystemPrompt > has the sections in their fixed order 1`] = `
 [
   "# Role and goal",
@@ -12,8 +59,10 @@ exports[`buildSystemPrompt > has the sections in their fixed order 1`] = `
   "## Typical sequences",
   "## Amounts and units",
   "## Chopping",
+  "## Shaped masses",
   "## Sautéing and roasting",
   "## Simmering, sauces and soups",
+  "## Cooking times and doneness",
   "## Dough",
   "## Steaming",
   "## Purée and blend",
@@ -89,7 +138,7 @@ Full entries for the techniques this recipe probably needs:
 - Program: customized; temperature 0 °C; time 6 s (5-10); speed 6 (max 8); measuring cup in
 - Alternative: turbo. Turbo for 2 s (1-5 s) is an equal choice before sautéing: official recipes chop onion or garlic with turbo in about a third of cases (98 of 290 chops before the first heated step). Turbo needs contents at room temperature, no whisk and at most 2500 g in the bowl.
 - Text step before: peel and halve the onions (peeling is named in 35 % of the text before official chopping steps, halving in 20 %); garlic cloves go in whole.
-- Measuring cup in the lid (state at cold manual steps: inserted 724, removed 237).
+- Measuring cup in the lid (official cold actions that state the cup: 2683 of 2790 keep it in).
 - Text step after the step: "Use the spatula to scrape down the inside of the blender jug." when the next step works on the same contents (75.7 % of these phrases follow cold chopping, 18.6 % turbo).
 - Usually followed by fat in a scale step and the sauté or roasting step.
 
@@ -100,7 +149,7 @@ Full entries for the techniques this recipe probably needs:
 - Program: customized; temperature 0 °C; time 6 s (4-10); speed 6 (max 7); measuring cup in
 - Text step before: peel and cut into pieces (pieces are named in 18 %, quartering in 14 % of the text before official chopping steps).
 - Speed 5 chops coarse, 6-8 fine; for a finer result run a second short step instead of a longer one.
-- Measuring cup in the lid (state at cold manual steps: inserted 724, removed 237).
+- Measuring cup in the lid (official cold actions that state the cup: 2683 of 2790 keep it in).
 - Text step after the step: "Use the spatula to scrape down the inside of the blender jug." when the next step works on the same contents (75.7 % of these phrases follow cold chopping, 18.6 % turbo).
 
 ### turbo_pulse: Turbo pulse for coarse chopping
@@ -147,7 +196,7 @@ Full entries for the techniques this recipe probably needs:
 - Program: puree; temperature 0 °C; time 35 s (30-90); measuring cup in
 - Temperature: no heating
 - Alternative: customized, 20 s (6-90), speed 6 (max 9)
-- Measuring cup in before puréeing hot contents (at ramp steps the cup was inserted 30 times, never removed).
+- Measuring cup in before puréeing hot contents (official ramp purées: 52 of 52 with the cup in).
 - Never start hot contents at a high speed. Without the puree program, use manual steps at 0 °C with rising speed, starting at speed 4 or lower, for example 10 s each at speed 4, 6 and 8 (official ramps run 4>5>6>7>8 at about 10 s per phase).
 - Purée is the last machine step of a soup (63 % of ramp steps sit in the last third of the recipe).
 - Note: Official recipes purée hot soup with the ramp mode (35 of 52 official steps); member recipes use the puree program. The member editor offers the puree program but not ramp on MC3.0; the server stores ramp from a member account, but whether the device plays it is untested.
@@ -168,7 +217,7 @@ Full entries for the techniques this recipe probably needs:
 - Alternative: customized, 100 °C (80-120), 300 s (120-900), speed 1 (max 2). Manual mode when the food must stay pale or liquid is already in the bowl; reverse when diced vegetables must keep their shape (52.6 % of official manual sauté steps).
 - Official recipes sauté chopped onion with the roasting program in about three of four cases (213 of 290 first heated steps after chopping onion or garlic); the roasting program stirs on its own and takes no speed.
 - Text step before: add the fat (oil is named in 37 %) and push the chopped onions down with the spatula (the spatula is named in 50 % of the text before official sauté steps).
-- Measuring cup out so the steam escapes (state at manual steps of 105-130 °C: removed 148, inserted 67).
+- Measuring cup out: official recipes take it out for the roasting program (370 of 372 actions that state the cup); manual sautéing with little liquid is mixed (62 out, 89 in), so prefer the program.
 - Spices bloom at the end of this step; deglaze afterwards with liquid in a scale step.
 
 ### sear_roast: Sear or brown with the roasting program
@@ -177,7 +226,7 @@ Full entries for the techniques this recipe probably needs:
 - Ingredients: vegetables, meat, onion_garlic
 - Program: roasting; temperature 130 °C (110-130); time 240 s (120-420); measuring cup out
 - Alternative: customized, 100 °C (80-100), 480 s (120-1200), speed 1 (max 2)
-- Measuring cup out before roasting (state at roasting steps: removed 493, inserted 15).
+- Measuring cup out before roasting (370 of 372 official roasting actions that state the cup).
 - Text step before: add the fat (oil is named in 47 %) and push down with the spatula (52 %).
 - Roasting time does not scale with mass (fit 225 + 0.125 * grams, R² 0.09); 130 °C for 240 s is the median, 420 s the top setting.
 - Followed by deglazing and simmering at 100 °C with reverse (66 transitions from roasting to a reverse simmer).
@@ -187,9 +236,10 @@ Full entries for the techniques this recipe probably needs:
 
 - English wording: simmer, cook, boil gently, stew, boil
 - Ingredients: vegetables, liquid, meat, dairy
-- Program: customized; temperature 100 °C (70-110); time 420 s (120-1200); speed 1 (max 3); reverse: true when pieces must stay whole (vegetable chunks, meat, legumes); false for liquids that are puréed afterwards; measuring cup either
+- Program: customized; temperature 100 °C (70-110); time 420 s (120-1200); speed 1 (max 3); reverse: true when pieces must stay whole (vegetable chunks, meat, legumes); false for liquids that are puréed afterwards; measuring cup in
 - Text step before: the liquid goes in by a scale step (stock, water); name what cooks.
-- The first heated step after filling must at least cover the heat-up time (official headroom: time/tMin median 2.30, p10 0.87).
+- Measuring cup in, however long it cooks (official manual actions at 95-100 °C for 5 min or more that state the cup: 262 in, 88 out, 45 out with the basket as splash guard); take it out only when liquid should boil off, see reduce_open.
+- A cooking time the source states, or the cook-time table gives, already includes heating up: program it as it is (official cold starts run a median 1.5 min over a package time). tMin is only the physical lower bound.
 - Long simmering is often split into two steps at the same temperature: 600 s then 300 s at 100 °C (296 transitions).
 
 # Recipe
@@ -230,6 +280,11 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Structure
 
+- Keep the method of the source recipe. Add a step only when the machine cannot run the source correctly without it, and never one that changes the dish. Drop no technique the source has.
+  - Allowed, and expected where the machine needs it: measuring cup, whisk and basket handling; scale steps, and a weighed amount for liquid the source leaves open; pushing down with the spatula and a repeat run; transferring and emptying the bowl; a bring-to-the-boil step for food that must go into boiling liquid; cutting food the source cooks whole to a size the bowl can cook (potatoes into 2-3 cm pieces); splitting a batch that exceeds a bowl or mass limit; the doneness check with its optional extension; another way of combining a mass when the blade cannot do what the source does by hand. Name every added step that changes how the cook works in reviewHints; routine handling such as the cup or the scale needs no hint.
+  - Not allowed, because it changes the dish or only copies what official recipes usually do: an added sauté, toasting, searing or reducing step; an added resting, soaking, chilling or freezing time, even a short one before frying or baking; extra ingredients; a cooking method other than the source's when the source's method works on the machine. This covers only steps the source mentions nowhere.
+  - The notes and tips of the source are part of it. A step a note or tip recommends (chill the shaped patties before frying, say) may be kept: as a text step when the note states it as part of the method, otherwise as a reviewHint. It is not an added step.
+  - So change only what the machine requires: program, speed and time, the measuring cup, weighed amounts, the bowl limits, piece sizes and the doneness check.
 - Write in the official MC style: short text steps tell the cook what to do, working steps let the machine do it. A main dish has about 20-25 steps: roughly half text steps, a quarter scale steps and a fifth working steps.
 - Put one or two text or scale steps before every working step. They say what goes in, how much, how it is cut and which accessory changes. Two working steps in a row only for a continued phase, such as a second cooking stage.
 - Working steps carry no description. Give them a short action title of one to three words that says what the step does, for example "Zerkleinern", "Andünsten", "Köcheln", "Pürieren". A turbo step's title names the seconds: "Turbo-Taste für 2 Sekunden".
@@ -242,22 +297,30 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Mention an accessory only when its state changes, each in the text right before the working step.
 - After chopping, add "mit dem Spatel nach unten schieben" before the next step on the same contents.
 - Do dry tasks first (grate cheese, chop herbs, grind sugar), then "umfüllen" or "beiseitestellen". Herbs for finishing are chopped first, set aside and added at the end; they never cook longer than 5 minutes. Add "Mixbehälter ausspülen" when the next stage needs a clean bowl.
-- Use the machine for every preparation it can do (toasted crumbs or nuts, a sauce, a topping) instead of sending the cook to the stove; plan it once the main mass is out of the bowl.
+- Do every preparation of the source the machine can do (toasted crumbs or nuts, a sauce, a topping) in the machine instead of sending the cook to the stove; plan it once the main mass is out of the bowl. This decides where a preparation of the source happens; it never adds one.
 - Call the bowl "Mixbehälter". Start with preparation or weighing; end with one to three text steps. Savory dishes end with "abschmecken" after the last cooking step, then "servieren".
 - The total time includes oven, rising, resting and chilling time. It is never shorter than the prep time or the summed machine time.
 
 ## Standard phrases
 
-- "Den Messbecher aus dem Deckel entfernen." before roasting or cooking at 100 °C or more, so steam escapes. "Den Messbecher in den Deckel einsetzen." before cold chopping, mixing, turbo or puréeing, and again after roasting. Each is its own text step.
+- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+  - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
+  - "Den Messbecher aus dem Deckel entfernen." before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning below speed 7 (never with turbo; at that speed or more pour them onto the lid with the cup in), and for whipping with the whisk while watching.
+  - "Den Messbecher aus dem Deckel entfernen." together with "Kocheinsatz als Spritzschutz auf den Deckel setzen" only when liquid should boil off: reducing, jam, chutney, risotto.
+  - With the steamer attachment on the bowl, say nothing about the cup. With the cooking basket inside the bowl, the cup stays in.
+  - After a step with the cup out, write "Den Messbecher in den Deckel einsetzen." before the next step that needs it in.
 - "Rühraufsatz einsetzen" and "Rühraufsatz entfernen": around whipping and gentle stirring, each in its own text step.
-- "Kocheinsatz einsetzen", "in den Kocheinsatz geben", "Kocheinsatz entnehmen": cooking food in the basket. "Kocheinsatz als Spritzschutz auf den Deckel setzen": only before reducing, jam or hard boiling, never for a normal simmer.
+- "Kocheinsatz einsetzen", "in den Kocheinsatz geben", "Kocheinsatz entnehmen": cooking food in the basket. "Kocheinsatz als Spritzschutz auf den Deckel setzen": only together with the measuring cup out, when liquid should boil off (reducing, jam, chutney, risotto); never for a normal simmer, where the cup stays in.
 - "im Dampfgaraufsatz verteilen", then "Dampfgaraufsatz aufsetzen" right before steaming; "Dampfgaraufsatz abnehmen" after it.
 - "durch die Deckelöffnung": adding liquid or butter while the blade runs. Oil for an emulsion goes onto the lid instead (see Dough).
 - "in den Mixbehälter geben" and "dazugeben": the standard adding verbs.
 - "umfüllen", "beiseitestellen": freeing the bowl after chopping. "Mixbehälter ausspülen": after a transfer, before a different preparation.
+- "Bei Bedarf den nächsten Schritt ausführen, ansonsten überspringen.": a text step right before an optional working step, such as the extension after a doneness check or a repeat run.
 - "abschmecken" after the last cooking step; "abkühlen lassen", "servieren", "Backofen vorheizen" for finishing and outside work; "Wasser nachfüllen" during long steaming.
 
 ## Typical sequences
+
+These sequences show the usual order in official recipes for the steps a source already has; they are not steps to add.
 
 - Savory cooked dishes: chop, then sauté with the roasting program, then simmer. Simmer the sauce base first; ingredients that only need heating (canned legumes, halved cherry tomatoes, frozen peas, cooked meat) go in for a last stage at 100 °C, speed 1, reverse, 300-600 s.
 - Soups: chop, sauté, simmer, then purée hot as the last machine step.
@@ -266,8 +329,8 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Yeast dough: dissolve the yeast at 37 °C, then add the flour and knead; rising happens outside the machine. Short crust: one short kneading step.
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
-- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): a text step rests the mass for 20-30 minutes before shaping, the shaping step names the piece size or count, and they cook "in leicht siedendem Wasser".
-- Jam: chop the fruit, heat it, then cook hard with the basket on the lid as splash guard. Drinks: crush ice or blend.
+- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): when the source rests the mass (in its steps, notes or tips), a text step names its resting time before shaping; when it does not, add no rest and say in reviewHints that official recipes let such a mass rest 20-30 minutes. The shaping step names the piece size or count, and they cook "in leicht siedendem Wasser".
+- Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 
 ## Amounts and units
@@ -288,6 +351,16 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Grind sugar, grains, spices or ground nuts at speed 8-10 for 20 s (10-60 s) in a completely dry bowl. Crush ice or frozen fruit at speed 8 for 20 s (6-45 s).
 - Stir cold mixtures at speed 4 for 15-30 s (speed 4 is the mixing speed). Fold in so pieces stay whole with reverse at speed 1-3 for 20 s (10-45 s).
 
+## Shaped masses
+
+- A shaped mass of cooked legumes, grains, potatoes or vegetables (patties, falafel, burgers) is bound in one manual step after the binders go in: speed 5-6 for 10-20 s, speed 8 for a smooth mass. Then "mit dem Spatel nach unten schieben", "Bei Bedarf den nächsten Schritt ausführen, ansonsten überspringen." and an optional repeat with the same setting. Never bind it at speed 3 or lower: the blade barely moves a firm mass that slowly. When the source mashes the cooked food first, mash it in a step of its own at speed 4 for 15-30 s.
+- Cooked, fully cooled potatoes with flour or starch and egg (gnocchi, Schupfnudeln, croquettes): speed 4 for 30 s, push down, speed 6 for 5 s; or kneading_soft_dough for at least 45 s.
+- Raw minced meat or fish with egg and breadcrumbs (meatballs, patties, meatloaf): kneading_soft_dough for 60-90 s, reverse at speed 2-3 for 30-60 s, or speed 3-4 for 30-60 s.
+- Herbs, pieces and delicate ingredients go in after binding: speed 3, or reverse at speed 2-3, for 10-20 s, or by hand with the spatula. When the mass is so firm it would not move, they go into the binding step instead.
+- A mass heavier than mass_bind_max of the Timing section does not bind well in one run: bind it in two halves, or, preferably when the source itself mixes the mass by hand in a bowl, transfer the prepared food to a bowl and write the mixing by hand as an explicit text step. Mix by hand as well when pieces must stay whole (soaked bread cubes) or the base is riced potato.
+- Resting and chilling follow the source, its notes and tips included: keep a time the source gives, as a text step after the transfer or the shaping. When the source mentions none anywhere, add no resting or chilling, not even until the next step; when breadcrumbs, semolina, couscous or oats bind the mass, write a reviewHint that official recipes let such a mass rest 10-15 minutes before shaping. Advice for a mass that is too wet or too dry (a little more of the source's binder, or a little water) may go into the transfer or shaping step.
+- Shaping follows the source (count or size of the pieces, wet hands) in a text step.
+
 ## Sautéing and roasting
 
 - Sauté onions, garlic or vegetables with the roasting program at 130 °C for 180-240 s, or at 120 °C for a lighter result, measuring cup out; it takes no speed. Official recipes do this in about three of four cases. Use manual mode at 100 °C (80-120 °C), speed 1, 300 s only when the food must stay pale or liquid is already in the bowl, with reverse when diced pieces must keep their shape.
@@ -298,16 +371,23 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Simmering, sauces and soups
 
-- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s); the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
-- Every heated step on cold contents must cover the heat-up time of the Timing section. That includes the step after cold liquid was added to sautéed food: a litre of stock cools the bowl down again.
-- Reduce or cook hard with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
+- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s), measuring cup in; the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
+- Reduce or boil down with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
 - Thicken (roux, béchamel, starch) at 100 °C (95-120 °C), speed 1-3, 240 s (120-720 s): starch needs at least 95 °C for at least 120 s. Add thickeners in the last 2-3 minutes or stir them into cold liquid first.
 - Heat milk and cream at 100 °C, speed 1-3, as official recipes do; keep foaming contents below the foaming limit. Egg-yolk mixtures (custard, sabayon, egg liqueur) at 70-80 °C, speed 3, 480 s (300-720 s); 70 °C when alcohol is in the bowl. Milk rice and pudding at 80-100 °C, speed 2-3, 480 s (240-1800 s); milk rice in reverse.
 - Stir Schmand, sour cream or crème fraîche into a hot soup or sauce at the end without heat: speed 3 for 15-20 s, reverse when there are pieces. When it must heat again, at most 90 °C, speed 2-3, 120-180 s.
-- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Pasta time is the package time plus about 2 minutes.
+- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Risotto cooks with the measuring cup out and the basket on the lid as splash guard; one-pot pasta with the cup in. Pasta cooks for its package time once the liquid boils.
 - Jam at 100 °C (95-120), speed 2, 600 s (180-1500 s), measuring cup out, basket on the lid, at most 2500 g in the bowl.
-- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2.
+- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2, measuring cup in.
 - Simmer, poach and cook pasta or rice at 100 °C, and set egg mixtures in a bowl in the basket at 100 °C. Settings of 105-130 °C with liquid in the bowl are for jam, reducing and steaming in manual mode while a sauce cooks below (120 °C): the contents stay at the boiling point and boil harder.
+
+## Cooking times and doneness
+
+- A cooking time the source states is the total heated time of that stage, heating up included: program it as it is and add no heat-up time. For a range ("25-30 minutes") program the lower end. Food the machine chopped, or pieces of 2 cm or less, never needs more than the table value.
+- When the source gives no number ("until soft"), take the cook-time table of the Timing section: the row of that food and method. For a food the table does not list, take the row of the most similar food (same family, similar density and piece size: sweet potato like potatoes, parsnip or celeriac like carrots, turkey breast like chicken breast, eggplant like zucchini) and name the reference in reviewHints. When several foods cook in one stage, the slowest one sets the time. Use the typical value; go towards the upper bound only for larger pieces than the row names or a fuller bowl, and never below the typical value because the pieces merely look small.
+- Add a separate bring-to-the-boil step only for food that must go into boiling liquid: pasta, gnocchi and dumplings, semolina or polenta stirred into hot milk or stock, eggs or fish that go into simmering liquid. It lasts about 1.5 × tMin. Everything else starts cold together with its liquid; its cooking time already covers heating up.
+- Doneness check: after potatoes, legumes, rice, grains or cabbage cook to doneness in the bowl or the basket, and whenever the source gives a range or says "until done", add a text step asking the cook to check (whether the lentils are soft, say), then the text step "Bei Bedarf den nächsten Schritt ausführen, ansonsten überspringen.", then one optional working step with the same settings: 3-5 min, or the difference to the upper end of the source range, at most 15 min for dried legumes. It carries the same sourceMinutes as the main step.
+- Weigh cooking liquid; never write "cover with water". When the source leaves the amount open, choose grams from the liquid ratios of the Timing section (the typical value) for food that cooks in the liquid, or 500 g of water under the basket for stages up to 20 min and 1000 g otherwise. Add it with a scale step and name the estimate in reviewHints.
 
 ## Dough
 
@@ -370,6 +450,7 @@ Rules for the German text of the recipe, derived from the de-DE corpus. They add
 - reviewHints: short German notes, at most 200 characters each and 20 in total, for everything guessed, converted with uncertainty or left out. Leave the list empty when nothing is uncertain.
 - ingredientMapping: one entry per ingredient-list name, written exactly as in the list, with the index [i] of the source ingredient line it comes from (the recipe in the user message numbers them), or null for an ingredient the source does not have. Every source line appears at least once.
 - Every step has a "kind" from the program list and only the fields of that kind. Set accessory to "butterfly_whisk" on every manual step that runs while the whisk is fitted.
+- sourceMinutes on every program step that has the field: the longest time in minutes the source states for the process this step performs as a whole number (the upper end of a range, so 30 for 25-30 minutes), or 0 when the source states no time for it. The optional extension step of a doneness check carries the same value. It is checked against the step time and never sent to the device.
 - A text step title is a short imperative of at most 60 characters that sums the step up; it never repeats the start of the description.
 - Do not set a status, ids or images; the bridge sets them.
 - When the user message lists errors in a previous answer, fix every one of them and return the complete corrected recipe, not only the changed parts."
@@ -393,6 +474,11 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Structure
 
+- Keep the method of the source recipe. Add a step only when the machine cannot run the source correctly without it, and never one that changes the dish. Drop no technique the source has.
+  - Allowed, and expected where the machine needs it: measuring cup, whisk and basket handling; scale steps, and a weighed amount for liquid the source leaves open; pushing down with the spatula and a repeat run; transferring and emptying the bowl; a bring-to-the-boil step for food that must go into boiling liquid; cutting food the source cooks whole to a size the bowl can cook (potatoes into 2-3 cm pieces); splitting a batch that exceeds a bowl or mass limit; the doneness check with its optional extension; another way of combining a mass when the blade cannot do what the source does by hand. Name every added step that changes how the cook works in reviewHints; routine handling such as the cup or the scale needs no hint.
+  - Not allowed, because it changes the dish or only copies what official recipes usually do: an added sauté, toasting, searing or reducing step; an added resting, soaking, chilling or freezing time, even a short one before frying or baking; extra ingredients; a cooking method other than the source's when the source's method works on the machine. This covers only steps the source mentions nowhere.
+  - The notes and tips of the source are part of it. A step a note or tip recommends (chill the shaped patties before frying, say) may be kept: as a text step when the note states it as part of the method, otherwise as a reviewHint. It is not an added step.
+  - So change only what the machine requires: program, speed and time, the measuring cup, weighed amounts, the bowl limits, piece sizes and the doneness check.
 - Write in the official MC style: short text steps tell the cook what to do, working steps let the machine do it. A main dish has about 20-25 steps: roughly half text steps, a quarter scale steps and a fifth working steps.
 - Put one or two text or scale steps before every working step. They say what goes in, how much, how it is cut and which accessory changes. Two working steps in a row only for a continued phase, such as a second cooking stage.
 - Working steps carry no description. Give them a short action title of one to three words that says what the step does, for example "Chop", "Sauté", "Simmer", "Purée". A turbo step's title names the seconds: "Hold down the turbo button for 2 seconds.".
@@ -405,22 +491,30 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Mention an accessory only when its state changes, each in the text right before the working step.
 - After chopping, add "Use the spatula to scrape down the inside of the blender jug." before the next step on the same contents.
 - Do dry tasks first (grate cheese, chop herbs, grind sugar), then "decant" or "set aside". Herbs for finishing are chopped first, set aside and added at the end; they never cook longer than 5 minutes. Add "Rinse out the blender jug." when the next stage needs a clean bowl.
-- Use the machine for every preparation it can do (toasted crumbs or nuts, a sauce, a topping) instead of sending the cook to the stove; plan it once the main mass is out of the bowl.
+- Do every preparation of the source the machine can do (toasted crumbs or nuts, a sauce, a topping) in the machine instead of sending the cook to the stove; plan it once the main mass is out of the bowl. This decides where a preparation of the source happens; it never adds one.
 - Call the bowl "blender jug". Start with preparation or weighing; end with one to three text steps. Savory dishes end with "season to taste" after the last cooking step, then "serve".
 - The total time includes oven, rising, resting and chilling time. It is never shorter than the prep time or the summed machine time.
 
 ## Standard phrases
 
-- "Remove the measuring beaker from the lid." before roasting or cooking at 100 °C or more, so steam escapes. "Insert the measuring beaker into the lid." before cold chopping, mixing, turbo or puréeing, and again after roasting. Each is its own text step.
+- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+  - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
+  - "Remove the measuring beaker from the lid." before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning below speed 7 (never with turbo; at that speed or more pour them onto the lid with the cup in), and for whipping with the whisk while watching.
+  - "Remove the measuring beaker from the lid." together with "Put the cooking pot on the lid as a splash guard." only when liquid should boil off: reducing, jam, chutney, risotto.
+  - With the steamer attachment on the bowl, say nothing about the cup. With the cooking basket inside the bowl, the cup stays in.
+  - After a step with the cup out, write "Insert the measuring beaker into the lid." before the next step that needs it in.
 - "Insert the mixer attachment into the blender jug." and "Remove the mixer attachment.": around whipping and gentle stirring, each in its own text step.
-- "Insert the cooking pot into the blender jug.", "put into the cooking pot", "Remove the cooking pot.": cooking food in the basket. "Put the cooking pot on the lid as a splash guard.": only before reducing, jam or hard boiling, never for a normal simmer.
+- "Insert the cooking pot into the blender jug.", "put into the cooking pot", "Remove the cooking pot.": cooking food in the basket. "Put the cooking pot on the lid as a splash guard.": only together with the measuring cup out, when liquid should boil off (reducing, jam, chutney, risotto); never for a normal simmer, where the cup stays in.
 - "spread out in the steamer basket", then "Attach the steamer basket to the blender jug." right before steaming; "Remove the steamer basket." after it.
 - "through the opening in the lid": adding liquid or butter while the blade runs. Oil for an emulsion goes onto the lid instead (see Dough).
 - "put into the blender jug" and "add": the standard adding verbs.
 - "decant", "set aside": freeing the bowl after chopping. "Rinse out the blender jug.": after a transfer, before a different preparation.
+- "Carry out the next step if necessary; otherwise, skip it.": a text step right before an optional working step, such as the extension after a doneness check or a repeat run.
 - "season to taste" after the last cooking step; "leave to cool", "serve", "Pre-heat the oven" for finishing and outside work; "top up the water" during long steaming.
 
 ## Typical sequences
+
+These sequences show the usual order in official recipes for the steps a source already has; they are not steps to add.
 
 - Savory cooked dishes: chop, then sauté with the roasting program, then simmer. Simmer the sauce base first; ingredients that only need heating (canned legumes, halved cherry tomatoes, frozen peas, cooked meat) go in for a last stage at 100 °C, speed 1, reverse, 300-600 s.
 - Soups: chop, sauté, simmer, then purée hot as the last machine step.
@@ -429,8 +523,8 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Yeast dough: dissolve the yeast at 37 °C, then add the flour and knead; rising happens outside the machine. Short crust: one short kneading step.
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
-- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): a text step rests the mass for 20-30 minutes before shaping, the shaping step names the piece size or count, and they cook "in gently simmering water".
-- Jam: chop the fruit, heat it, then cook hard with the basket on the lid as splash guard. Drinks: crush ice or blend.
+- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): when the source rests the mass (in its steps, notes or tips), a text step names its resting time before shaping; when it does not, add no rest and say in reviewHints that official recipes let such a mass rest 20-30 minutes. The shaping step names the piece size or count, and they cook "in gently simmering water".
+- Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 
 ## Amounts and units
@@ -451,6 +545,16 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Grind sugar, grains, spices or ground nuts at speed 8-10 for 20 s (10-60 s) in a completely dry bowl. Crush ice or frozen fruit at speed 8 for 20 s (6-45 s).
 - Stir cold mixtures at speed 4 for 15-30 s (speed 4 is the mixing speed). Fold in so pieces stay whole with reverse at speed 1-3 for 20 s (10-45 s).
 
+## Shaped masses
+
+- A shaped mass of cooked legumes, grains, potatoes or vegetables (patties, falafel, burgers) is bound in one manual step after the binders go in: speed 5-6 for 10-20 s, speed 8 for a smooth mass. Then "Use the spatula to scrape down the inside of the blender jug.", "Carry out the next step if necessary; otherwise, skip it." and an optional repeat with the same setting. Never bind it at speed 3 or lower: the blade barely moves a firm mass that slowly. When the source mashes the cooked food first, mash it in a step of its own at speed 4 for 15-30 s.
+- Cooked, fully cooled potatoes with flour or starch and egg (gnocchi, Schupfnudeln, croquettes): speed 4 for 30 s, push down, speed 6 for 5 s; or kneading_soft_dough for at least 45 s.
+- Raw minced meat or fish with egg and breadcrumbs (meatballs, patties, meatloaf): kneading_soft_dough for 60-90 s, reverse at speed 2-3 for 30-60 s, or speed 3-4 for 30-60 s.
+- Herbs, pieces and delicate ingredients go in after binding: speed 3, or reverse at speed 2-3, for 10-20 s, or by hand with the spatula. When the mass is so firm it would not move, they go into the binding step instead.
+- A mass heavier than mass_bind_max of the Timing section does not bind well in one run: bind it in two halves, or, preferably when the source itself mixes the mass by hand in a bowl, transfer the prepared food to a bowl and write the mixing by hand as an explicit text step. Mix by hand as well when pieces must stay whole (soaked bread cubes) or the base is riced potato.
+- Resting and chilling follow the source, its notes and tips included: keep a time the source gives, as a text step after the transfer or the shaping. When the source mentions none anywhere, add no resting or chilling, not even until the next step; when breadcrumbs, semolina, couscous or oats bind the mass, write a reviewHint that official recipes let such a mass rest 10-15 minutes before shaping. Advice for a mass that is too wet or too dry (a little more of the source's binder, or a little water) may go into the transfer or shaping step.
+- Shaping follows the source (count or size of the pieces, wet hands) in a text step.
+
 ## Sautéing and roasting
 
 - Sauté onions, garlic or vegetables with the roasting program at 130 °C for 180-240 s, or at 120 °C for a lighter result, measuring cup out; it takes no speed. Official recipes do this in about three of four cases. Use manual mode at 100 °C (80-120 °C), speed 1, 300 s only when the food must stay pale or liquid is already in the bowl, with reverse when diced pieces must keep their shape.
@@ -461,16 +565,23 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Simmering, sauces and soups
 
-- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s); the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
-- Every heated step on cold contents must cover the heat-up time of the Timing section. That includes the step after cold liquid was added to sautéed food: a litre of stock cools the bowl down again.
-- Reduce or cook hard with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
+- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s), measuring cup in; the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
+- Reduce or boil down with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
 - Thicken (roux, béchamel, starch) at 100 °C (95-120 °C), speed 1-3, 240 s (120-720 s): starch needs at least 95 °C for at least 120 s. Add thickeners in the last 2-3 minutes or stir them into cold liquid first.
 - Heat milk and cream at 100 °C, speed 1-3, as official recipes do; keep foaming contents below the foaming limit. Egg-yolk mixtures (custard, sabayon, egg liqueur) at 70-80 °C, speed 3, 480 s (300-720 s); 70 °C when alcohol is in the bowl. Milk rice and pudding at 80-100 °C, speed 2-3, 480 s (240-1800 s); milk rice in reverse.
 - Stir Schmand, sour cream or crème fraîche into a hot soup or sauce at the end without heat: speed 3 for 15-20 s, reverse when there are pieces. When it must heat again, at most 90 °C, speed 2-3, 120-180 s.
-- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Pasta time is the package time plus about 2 minutes.
+- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Risotto cooks with the measuring cup out and the basket on the lid as splash guard; one-pot pasta with the cup in. Pasta cooks for its package time once the liquid boils.
 - Jam at 100 °C (95-120), speed 2, 600 s (180-1500 s), measuring cup out, basket on the lid, at most 2500 g in the bowl.
-- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2.
+- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2, measuring cup in.
 - Simmer, poach and cook pasta or rice at 100 °C, and set egg mixtures in a bowl in the basket at 100 °C. Settings of 105-130 °C with liquid in the bowl are for jam, reducing and steaming in manual mode while a sauce cooks below (120 °C): the contents stay at the boiling point and boil harder.
+
+## Cooking times and doneness
+
+- A cooking time the source states is the total heated time of that stage, heating up included: program it as it is and add no heat-up time. For a range ("25-30 minutes") program the lower end. Food the machine chopped, or pieces of 2 cm or less, never needs more than the table value.
+- When the source gives no number ("until soft"), take the cook-time table of the Timing section: the row of that food and method. For a food the table does not list, take the row of the most similar food (same family, similar density and piece size: sweet potato like potatoes, parsnip or celeriac like carrots, turkey breast like chicken breast, eggplant like zucchini) and name the reference in reviewHints. When several foods cook in one stage, the slowest one sets the time. Use the typical value; go towards the upper bound only for larger pieces than the row names or a fuller bowl, and never below the typical value because the pieces merely look small.
+- Add a separate bring-to-the-boil step only for food that must go into boiling liquid: pasta, gnocchi and dumplings, semolina or polenta stirred into hot milk or stock, eggs or fish that go into simmering liquid. It lasts about 1.5 × tMin. Everything else starts cold together with its liquid; its cooking time already covers heating up.
+- Doneness check: after potatoes, legumes, rice, grains or cabbage cook to doneness in the bowl or the basket, and whenever the source gives a range or says "until done", add a text step asking the cook to check (whether the lentils are soft, say), then the text step "Carry out the next step if necessary; otherwise, skip it.", then one optional working step with the same settings: 3-5 min, or the difference to the upper end of the source range, at most 15 min for dried legumes. It carries the same sourceMinutes as the main step.
+- Weigh cooking liquid; never write "cover with water". When the source leaves the amount open, choose grams from the liquid ratios of the Timing section (the typical value) for food that cooks in the liquid, or 500 g of water under the basket for stages up to 20 min and 1000 g otherwise. Add it with a scale step and name the estimate in reviewHints.
 
 ## Dough
 
@@ -533,6 +644,7 @@ Rules for the English text of the recipe, written from the en-US corpus of offic
 - reviewHints: short English notes, at most 200 characters each and 20 in total, for everything guessed, converted with uncertainty or left out. Leave the list empty when nothing is uncertain.
 - ingredientMapping: one entry per ingredient-list name, written exactly as in the list, with the index [i] of the source ingredient line it comes from (the recipe in the user message numbers them), or null for an ingredient the source does not have. Every source line appears at least once.
 - Every step has a "kind" from the program list and only the fields of that kind. Set accessory to "butterfly_whisk" on every manual step that runs while the whisk is fitted.
+- sourceMinutes on every program step that has the field: the longest time in minutes the source states for the process this step performs as a whole number (the upper end of a range, so 30 for 25-30 minutes), or 0 when the source states no time for it. The optional extension step of a doneness check carries the same value. It is checked against the step time and never sent to the device.
 - A text step title is a short imperative of at most 60 characters that sums the step up; it never repeats the start of the description.
 - Do not set a status, ids or images; the bridge sets them.
 - When the user message lists errors in a previous answer, fix every one of them and return the complete corrected recipe, not only the changed parts."

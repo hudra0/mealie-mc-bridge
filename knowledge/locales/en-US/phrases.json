@@ -4,6 +4,7 @@
   "standardPhrases": {
     "measuringCupOut": "Remove the measuring beaker from the lid.",
     "measuringCupIn": "Insert the measuring beaker into the lid.",
+    "measuringCupInTitle": "Insert measuring beaker",
     "pushDown": "Use the spatula to scrape down the inside of the blender jug.",
     "whiskIn": "Insert the mixer attachment into the blender jug.",
     "whiskOut": "Remove the mixer attachment.",
@@ -25,6 +26,7 @@
     "serve": "serve",
     "preheatOven": "Pre-heat the oven",
     "refillWater": "top up the water",
+    "nextStepIfNeeded": "Carry out the next step if necessary; otherwise, skip it.",
     "bowl": "blender jug",
     "and": "and",
     "weighInContainer": "Place a bowl on the blender jug and weigh 50 g milk into it.",
@@ -106,6 +108,23 @@
     "fit": ["^insert", "^attach", "^fit"],
     "remove": ["^remove", "^take out", "^detach"]
   },
+  "measuringCupPhrases": {
+    "accessory": ["measuring beaker", "measuring cup"],
+    "insert": ["^insert", "^put", "^place", "^close", "^replace", "^fit", "^return"],
+    "remove": ["^remove", "^take", "^lift"],
+    "without": ["^without$"],
+    "negation": ["^not$", "^never$", "^don't$", "^do not$"],
+    "joiners": ["^and$", "^then$"],
+    "asMeasure": ["^a$", "^one$", "^half a$"]
+  },
+  "splashGuardPhrases": ["splash guard"],
+  "cookHints": {
+    "cupIn": "Insert the measuring beaker into the lid before step {step}: the step chops or blends, and without the beaker food can spray out.",
+    "openBoil": "Step {step} boils without the measuring beaker or a splash guard. If it boils over or splashes, insert the measuring beaker.",
+    "sourceTime": "Step {step} runs {minutes} min; the original recipe gives at most {sourceMinutes} min. Check whether it is done earlier.",
+    "longStep": "Step {step} runs {minutes} min in one go. Check whether it is done halfway through and stop the step early if it is.",
+    "weakBinding": "Step {step} stirs the firm mass only slowly. If it does not move, help with the spatula or mix the mass by hand in a bowl."
+  },
   "measureWords": [
     "x$",
     "cm",
@@ -148,8 +167,40 @@
     ],
     "liquid": ["water", "stock", "broth", "milk", "wine", "juice"],
     "flour": ["flour"],
-    "water": ["water"]
+    "water": ["water"],
+    "binder": [
+      "breadcrumb",
+      "panko",
+      "flour",
+      "oat",
+      "semolina",
+      "starch",
+      "cornflour",
+      "couscous"
+    ],
+    "massBase": [
+      "lentil",
+      "potato",
+      "chickpea",
+      "bean",
+      "pea",
+      "mince",
+      "rice",
+      "quinoa",
+      "millet",
+      "bulgur",
+      "polenta"
+    ]
   },
+  "massBaseExceptions": [
+    "vanilla bean",
+    "vanilla pod",
+    "coffee bean",
+    "cocoa bean",
+    "jelly bean",
+    "sweet pea"
+  ],
+  "shapingPhrases": ["^shape", "^form into", "^form the", "^roll into", "wet hands", "damp hands"],
   "matching": {
     "stopwords": [
       "fresh",

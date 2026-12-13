@@ -813,7 +813,8 @@ describe("jobs", () => {
     expect(body).toContain("Review hints");
     expect(body).toContain("<li>Garzeit &lt;b&gt;prüfen&lt;/b&gt;</li>");
     expect(body.split("<li>Menge, Salz</li>")).toHaveLength(2);
-    expect(body).toContain("<li>Brühe heiß zugeben</li>");
+    // The converter's list owns the hints (it already holds the recipe's own, capped).
+    expect(body).not.toContain("<li>Brühe heiß zugeben</li>");
     expect(body).toContain("Converter warnings");
     expect(body).toContain("<li>Fill level close to the limit</li>");
   });

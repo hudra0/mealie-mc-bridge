@@ -27,12 +27,10 @@
       "evidence": "1.6 % of 568 first heatings in the corpus fall below half of tMin."
     },
     {
-      "id": "heatup_short",
-      "appliesTo": "same as heatup_too_short",
-      "condition": "timeSeconds < 0.87 * tMinSeconds(massGrams, temperature)",
-      "severity": "warning",
-      "typicalFactor": 2.3,
-      "evidence": "0.87 is the p10 of time/tMin over 346 official first heatings (median 2.3, median headroom 215 s above tMin)."
+      "id": "stated_time_includes_heat_up",
+      "appliesTo": "heated step whose cooking time the source states or the cook-time table gives",
+      "condition": "program the stated time as it is: it already includes heating up, so add nothing on top of it; tMin is only the physical minimum",
+      "evidence": "61 official cook stages name a package time: programmed median 1.17 times it (1.06 from cold, a median 1.5 min more, although heating up takes a median 9.5 min); 84 % stay within 5 min of it. Cold starts are not longer than hot starts (potatoes 20 against 25 min). corpus:analyze-cook-times."
     },
     {
       "id": "content_already_hot",
@@ -478,6 +476,14 @@
       "appliesTo": "food in the cooking basket",
       "severity": "warning",
       "source": "SmartRecipe prompt (about 1000-1200 g); not measured in the corpus"
+    },
+    {
+      "id": "mass_bind_max",
+      "maxGrams": 1250,
+      "appliesTo": "a firm shaped mass (cooked legumes, grains, potatoes or vegetables, or raw minced meat or fish) when the blade binds it; above it, bind in two halves or by hand in a bowl",
+      "severity": "warning",
+      "source": "corpus:analyze-masses",
+      "corpus": "Bowl mass at the binding step of 48 official shaped masses of cooked starch, legumes, vegetables or raw meat bound in the machine: median 671 g, p90 1254 g, max 2098 g (a lower bound: additions without a weight count 0)."
     },
     {
       "id": "scale_step_max",

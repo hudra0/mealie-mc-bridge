@@ -208,7 +208,7 @@ const chopSel = (what: string) =>
 const pushDownNote =
   'Text step after the step: "{{phrase:pushDown}}" when the next step works on the same contents (75.7 % of these phrases follow cold chopping, 18.6 % turbo).';
 const cupInNote =
-  "Measuring cup in the lid (state at cold manual steps: inserted 724, removed 237).";
+  "Measuring cup in the lid (official cold actions that state the cup: 2683 of 2790 keep it in).";
 
 const specs: Spec[] = [
   {
@@ -451,7 +451,7 @@ const specs: Spec[] = [
       "puree program time vs bowl mass, R² 0.13 (n 76): the time is nearly fixed at 30-60 s",
     formulaR2: 0.13,
     structure: [
-      "Measuring cup in before puréeing hot contents (at ramp steps the cup was inserted 30 times, never removed).",
+      "Measuring cup in before puréeing hot contents (official ramp purées: 52 of 52 with the cup in).",
       "Never start hot contents at a high speed. Without the puree program, use manual steps at 0 °C with rising speed, starting at speed 4 or lower, for example 10 s each at speed 4, 6 and 8 (official ramps run 4>5>6>7>8 at about 10 s per phase).",
       "Purée is the last machine step of a soup (63 % of ramp steps sit in the last third of the recipe).",
     ],
@@ -584,8 +584,9 @@ const specs: Spec[] = [
     selection: 'technique "schmelzen"',
     speedCap: 3,
     reverse: false,
-    cup: "either",
+    cup: "in",
     structure: [
+      "Measuring cup in (official melting steps that state the cup: 96 of 112).",
       "Text step before: break the chocolate or cut the butter into pieces (pieces are named in 38 % of the text before official melting steps).",
       "Chocolate at 50 °C (top setting 50 °C for 90 s at speed 1); butter tolerates up to 100 °C.",
     ],
@@ -598,8 +599,9 @@ const specs: Spec[] = [
     selection: 'technique "erwaermen_temperieren"',
     speedCap: 3,
     reverse: "true when the dish contains pieces that must stay whole",
-    cup: "either",
+    cup: "in",
     structure: [
+      "Measuring cup in (official actions at 37-85 °C that state the cup: 267 of 299).",
       "Official recipes heat milk at 100 °C (32 of 48 official heated manual steps on milk without egg or starch, 3 at 95 °C); stir at speed 1-2 and keep foaming contents below the foaming limit.",
     ],
     notes: [
@@ -621,7 +623,7 @@ const specs: Spec[] = [
     structure: [
       "Official recipes sauté chopped onion with the roasting program in about three of four cases (213 of 290 first heated steps after chopping onion or garlic); the roasting program stirs on its own and takes no speed.",
       "Text step before: add the fat (oil is named in 37 %) and push the chopped onions down with the spatula (the spatula is named in 50 % of the text before official sauté steps).",
-      "Measuring cup out so the steam escapes (state at manual steps of 105-130 °C: removed 148, inserted 67).",
+      "Measuring cup out: official recipes take it out for the roasting program (370 of 372 actions that state the cup); manual sautéing with little liquid is mixed (62 out, 89 in), so prefer the program.",
       "Spices bloom at the end of this step; deglaze afterwards with liquid in a scale step.",
     ],
     alternativesNote: {
@@ -639,7 +641,7 @@ const specs: Spec[] = [
     reverse: false,
     cup: "out",
     structure: [
-      "Measuring cup out before roasting (state at roasting steps: removed 493, inserted 15).",
+      "Measuring cup out before roasting (370 of 372 official roasting actions that state the cup).",
       "Text step before: add the fat (oil is named in 47 %) and push down with the spatula (52 %).",
       "Roasting time does not scale with mass (fit 225 + 0.125 * grams, R² 0.09); 130 °C for 240 s is the median, 420 s the top setting.",
       "Followed by deglazing and simmering at 100 °C with reverse (66 transitions from roasting to a reverse simmer).",
@@ -666,9 +668,10 @@ const specs: Spec[] = [
     selection: 'technique "aufkochen" (member recipes only)',
     speedCap: 3,
     reverse: "true when the liquid contains pieces that must stay whole",
-    cup: "either",
-    formula: "max(tMinSeconds(massGrams, 100), 300)",
-    formulaNote: "the step must at least cover the physical heat-up time; see timing-model.json",
+    cup: "in",
+    formula: "max(1.5 * tMinSeconds(massGrams, 100), 300)",
+    formulaNote:
+      "only for food that goes into boiling liquid (pasta, dumplings, semolina, eggs or fish); official boil-only steps run a median 1.7 times tMin, 5 min for about 500 g",
     structure: [
       "Official recipes never title a step this way (0 official steps); they program a 100 °C simmer step long enough to reach the boil.",
     ],
@@ -682,14 +685,15 @@ const specs: Spec[] = [
     speedCap: 3,
     reverse:
       "true when pieces must stay whole (vegetable chunks, meat, legumes); false for liquids that are puréed afterwards",
-    cup: "either",
+    cup: "in",
     formula: "max(tMinSeconds(massGrams, temperature), 421 + 0.252 * massGrams)",
     formulaNote:
       "100 °C fit over all steps (R² 0.07, residual p10/p90 -526/+623 s); the cooking goal sets the time, the mass only the lower bound",
     formulaR2: 0.07,
     structure: [
       "Text step before: the liquid goes in by a scale step (stock, water); name what cooks.",
-      "The first heated step after filling must at least cover the heat-up time (official headroom: time/tMin median 2.30, p10 0.87).",
+      "Measuring cup in, however long it cooks (official manual actions at 95-100 °C for 5 min or more that state the cup: 262 in, 88 out, 45 out with the basket as splash guard); take it out only when liquid should boil off, see reduce_open.",
+      "A cooking time the source states, or the cook-time table gives, already includes heating up: program it as it is (official cold starts run a median 1.5 min over a package time). tMin is only the physical lower bound.",
       "Long simmering is often split into two steps at the same temperature: 600 s then 300 s at 100 °C (296 transitions).",
     ],
   },
@@ -734,8 +738,10 @@ const specs: Spec[] = [
     selection: 'technique "risotto_reis"',
     speedCap: 3,
     reverse: true,
-    cup: "either",
+    cup: "out",
+    attachment: "cooking_basket_on_lid",
     structure: [
+      "Measuring cup out with the cooking basket on the lid as splash guard while the rice cooks (official risotto steps that state the cup: 9 of 12 cook open, 5 of them with the splash guard).",
       "Always reverse rotation at speed 1 so the grains stay whole (reverse in 90.6 % of official steps).",
       "Sauté the rice briefly first, then add the liquid in a scale step.",
       "For plain rice the cooking basket in the bowl is the usual route, see cook_in_basket.",
@@ -749,9 +755,9 @@ const specs: Spec[] = [
     selection: 'technique "nudeln_garen"',
     speedCap: 3,
     reverse: true,
-    cup: "either",
+    cup: "in",
     structure: [
-      "Reverse rotation at speed 1 (reverse in 92.3 % of official steps); the time follows the package cooking time plus about 2 minutes for the heat-up.",
+      "Reverse rotation at speed 1 (reverse in 92.3 % of official steps); the pasta goes into boiling liquid and cooks for its package time (official: package 10 min, programmed 10 min).",
       "Pasta cooks in the sauce or with enough liquid to cover it; keep the total below 3000 g.",
     ],
   },
@@ -792,9 +798,10 @@ const specs: Spec[] = [
     selection: 'technique "daempfen_gareinsatz"',
     speedCap: 3,
     reverse: false,
-    cup: "out",
+    cup: "in",
     attachment: "cooking_basket",
     structure: [
+      "Measuring cup in while the basket sits inside the bowl (official heated actions with the basket inside: 71 of 73 with the cup in).",
       'Text step before: insert the cooking basket and fill it ("{{phrase:basketIn}}", named before 90 % of these steps); water or stock goes into the bowl in a scale step.',
       "The basket holds about 1000-1200 g of food (SmartRecipe rule).",
       "Often combined with the steamer on top: the basket cooks a side while the steamer cooks the main item.",
@@ -812,9 +819,10 @@ const specs: Spec[] = [
     selection: 'techniques "daempfen_dampfgaraufsatz" and "daempfen_unbestimmt"',
     mode: "steaming",
     reverse: false,
-    cup: "out",
+    cup: "n/a",
     attachment: "steamer",
     structure: [
+      "Say nothing about the measuring cup: the steamer sits in place of the lid opening (2 of 239 official steaming actions name the cup).",
       "Scale step before: water or stock into the bowl, typically 1000 g, never below 500 g (p10 500 g over 270 steaming steps).",
       'Text steps before: spread the food in the steamer ("{{phrase:steamerSpread}}", 376 text steps) and set it on ("{{phrase:steamerOn}}", 342); name the level (deep bowl or flat insert) before 78.3 % of steaming steps.',
       "Steaming time does not scale with food mass (fit 877 + 0.343 * grams, R² 0.06); pick it by load class (timeByLoadClass).",

@@ -234,4 +234,19 @@ describe("recipeOutputFormat", () => {
     expect(format.parse('{"title":""}')).toEqual({ title: "" });
     expect(format.parse("{")).toBeNull();
   });
+
+  it("keeps the union types to the three of the recipe format (sourceMinutes adds none)", () => {
+    const format = recipeOutputFormat(jsonSchema);
+    let unions = 0;
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== "object") return;
+      const record = node as Record<string, unknown>;
+      if (Array.isArray(record.anyOf) || Array.isArray(record.type)) unions++;
+      Object.values(record).forEach(walk);
+    };
+    walk(format.schema);
+    // The step union, the ingredient amount (text or number) and the nullable inputIndex.
+    expect(unions).toBe(3);
+  });
 });

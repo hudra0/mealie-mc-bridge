@@ -17,11 +17,14 @@
 
 import type { NormalizedIngredient } from "../ingredients/index.js";
 import type { DeviceLimits } from "../recipe/limits.js";
-import type { RecipeInput, RecipeStep } from "../recipe/schema.js";
+import { statedSourceMinutes, type RecipeInput, type RecipeStep } from "../recipe/schema.js";
 import type { ValidationIssue } from "../recipe/validate.js";
+import type { CookHint } from "./cook-hints.js";
 import {
   massLimit,
   phrase,
+  ruleCorrection,
+  ruleEvidence,
   ruleValue,
   techniqueById,
   type Knowledge,
@@ -49,16 +52,23 @@ import type { ConversionRequest } from "./types.js";
 
 export { parseListAmount } from "./mass.js";
 
+// A nudge, with the hint for the cook when the recipe keeps the choice it questions.
+export interface SanityNudge extends ValidationIssue {
+  hint?: CookHint;
+}
+
 export interface SanityResult {
   errors: ValidationIssue[];
   warnings: string[];
-  nudges: ValidationIssue[];
+  nudges: SanityNudge[];
 }
 
 export interface Finding {
   severity: "error" | "warning" | "nudge";
   path: string;
   message: string;
+  // Nudges only: what the cook reads when the recipe keeps the choice (cook-hints.ts).
+  hint?: CookHint;
 }
 
 export type SanityRequest = Pick<
@@ -86,7 +96,12 @@ const stepLabel = (index: number, step: RecipeStep) => `step ${index + 1} (${ste
 const seconds = (step: RecipeStep) =>
   "minutes" in step ? step.minutes * 60 + step.seconds : step.kind === "turbo" ? step.seconds : 0;
 const error = (path: string, message: string): Finding => ({ severity: "error", path, message });
-const nudge = (path: string, message: string): Finding => ({ severity: "nudge", path, message });
+const nudge = (path: string, message: string, hint?: CookHint): Finding => ({
+  severity: "nudge",
+  path,
+  message,
+  ...(hint ? { hint } : {}),
+});
 const warning = (path: string, message: string): Finding => ({
   severity: "warning",
   path,
@@ -131,9 +146,9 @@ function firstOfRuns(
 export const heatUpRule: SanityRule = {
   id: "heat_up",
   description:
-    "A heated manual step on contents below the rule temperature (cold, or cooled down by cold additions) must last long enough to heat them (timing-model.json heatUpRules).",
+    "A heated manual step on contents below the rule temperature (cold, or cooled down by cold additions) must not be far shorter than the physical heat-up time (timing-model.json heatUpRules). Longer is never reported: a stated cooking time already includes heating up.",
   check({ knowledge, traces }) {
-    const { errorFactor, warningFactor, minTemperature, typicalFactor } = knowledge.heatUp;
+    const { errorFactor, minTemperature } = knowledge.heatUp;
     const constants = knowledge.timing.constants;
     const findings: Finding[] = [];
     for (const { step, before, index } of traces) {
@@ -147,22 +162,11 @@ export const heatUpRule: SanityRule = {
       const from = start > constants.startTemperatureC ? ` from about ${start} °C` : "";
       const label = stepLabel(index, step);
       const minutes = Math.ceil(tMin / 60);
-      const typical =
-        typicalFactor !== undefined
-          ? ` (official recipes give about ${typicalFactor} times the minimum, here about ${Math.round((typicalFactor * tMin) / 60)} min)`
-          : "";
       if (time < errorFactor * tMin) {
         findings.push(
           error(
             `${stepPath(index)}.minutes`,
-            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, but that takes at least ${Math.round(tMin)} s; make the step at least ${minutes} min long${typical}`,
-          ),
-        );
-      } else if (time < warningFactor * tMin) {
-        findings.push(
-          warning(
-            `${stepPath(index)}.minutes`,
-            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, close to the physical minimum of ${Math.round(tMin)} s; check that it is long enough`,
+            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, but that takes at least ${Math.round(tMin)} s; make the step at least ${minutes} min long. A cooking time the source states already includes heating up, so add nothing on top of it. Food that goes in hot (straight from the oven or the stove) counts as hot when the text step that adds it says so`,
           ),
         );
       } else if (before.unknown) {
@@ -173,6 +177,87 @@ export const heatUpRule: SanityRule = {
           ),
         );
       }
+    }
+    return findings;
+  },
+};
+
+// The source time a step reports (sourceMinutes), or null when the source states none.
+const sourceMinutesOf = (step: RecipeStep): number | null => statedSourceMinutes(step);
+
+// The longest a heated step may run for the time the source states: that time plus the slack
+// of device-limits.json, and at least tMin plus a little when the bowl cannot be heated in
+// the stated time. tMin counts the grams of known weight only, a lower bound when some are
+// unknown, as heat_up does, so the two rules never ask for opposite things. Null when the
+// source states no time.
+function allowedForSource(knowledge: Knowledge, trace: StepTrace): number | null {
+  const stated = sourceMinutesOf(trace.step);
+  if (stated === null) return null;
+  let allowed = stated * 60 + ruleValue(knowledge, "source_time_slack_seconds");
+  const { before, step } = trace;
+  if (step.kind !== "roasting" && before.grams > 0) {
+    const tMin = tMinSeconds(
+      before.grams,
+      stepTemperature(step),
+      knowledge.timing.constants,
+      before.temperature,
+    );
+    allowed = Math.max(allowed, tMin + ruleValue(knowledge, "source_time_heat_up_slack_seconds"));
+  }
+  return allowed;
+}
+
+export const sourceTimeRule: SanityRule = {
+  id: "source_time",
+  description:
+    "A heated program step runs at most source_time_slack_seconds longer than the time the source states for it (sourceMinutes); a stated time already includes heating up. When the stated time is shorter than heating the grams of known weight, tMin plus source_time_heat_up_slack_seconds is allowed (device-limits.json). Nudge with a hint for the cook.",
+  check({ knowledge, traces }) {
+    const findings: Finding[] = [];
+    for (const trace of traces) {
+      const { step, index } = trace;
+      if (!isHeated(step)) continue;
+      const allowed = allowedForSource(knowledge, trace);
+      const stated = sourceMinutesOf(step);
+      const time = seconds(step);
+      if (allowed === null || stated === null || time <= allowed) continue;
+      const minutes = Math.round(time / 60);
+      findings.push(
+        nudge(
+          `${stepPath(index)}.minutes`,
+          `${stepLabel(index, step)} heats for ${minutes} min, but the source states at most ${stated} min for it (sourceMinutes). A stated time already includes heating up: program it as it is, the lower end of a range, and put the rest of a range into an optional step after the doneness check (${ruleEvidence(knowledge, "source_time_slack_seconds")})`,
+          { key: "sourceTime", params: { step: index + 1, minutes, sourceMinutes: stated } },
+        ),
+      );
+    }
+    return findings;
+  },
+};
+
+export const longStepRule: SanityRule = {
+  id: "long_step",
+  description:
+    "A manual step at long_step_temperature or more runs at most long_step_seconds, unless the source states long_step_source_minutes or more for it (device-limits.json). Steps that source_time already reports are skipped. Nudge with a hint for the cook.",
+  check({ knowledge, traces }) {
+    const temperature = ruleValue(knowledge, "long_step_temperature");
+    const longest = ruleValue(knowledge, "long_step_seconds");
+    const sourceFloor = ruleValue(knowledge, "long_step_source_minutes");
+    const findings: Finding[] = [];
+    for (const trace of traces) {
+      const { step, index } = trace;
+      if (step.kind !== "customized" || step.temperature < temperature) continue;
+      const time = seconds(step);
+      const stated = sourceMinutesOf(step);
+      if (time <= longest || (stated !== null && stated >= sourceFloor)) continue;
+      const allowed = allowedForSource(knowledge, trace);
+      if (allowed !== null && time > allowed) continue;
+      const minutes = Math.round(time / 60);
+      findings.push(
+        nudge(
+          `${stepPath(index)}.minutes`,
+          `${stepLabel(index, step)} cooks for ${minutes} min in one step. Check the time against the cook-time table of the Timing section: the stated or table time already includes heating up, and steps over ${Math.round(longest / 60)} min are for stewing meat and dried legumes (${ruleEvidence(knowledge, "long_step_seconds")})`,
+          { key: "longStep", params: { step: index + 1, minutes } },
+        ),
+      );
     }
     return findings;
   },
@@ -267,6 +352,96 @@ export const whiskRule: SanityRule = {
           ),
         );
       }
+    }
+    return findings;
+  },
+};
+
+export const measuringCupRule: SanityRule = {
+  id: "measuring_cup",
+  description:
+    "The measuring cup is out for the roasting program, and in, or out only with the basket on the lid as splash guard, for long manual steps that boil a lot of liquid; both nudges. Chopping or puréeing with the cup out is never reported: the converter inserts the cup step itself (repair.ts). Thresholds: device-limits.json measuring_cup_*.",
+  check({ knowledge, traces }) {
+    const boilTemperature = ruleValue(knowledge, "measuring_cup_open_boil_temperature");
+    const boilSeconds = ruleValue(knowledge, "measuring_cup_open_boil_seconds");
+    const boilLiquid = ruleValue(knowledge, "measuring_cup_open_boil_liquid");
+    const cupIn = phrase(knowledge, "measuringCupIn");
+    const cupOut = phrase(knowledge, "measuringCupOut");
+    const guard = phrase(knowledge, "basketSplashGuard");
+    const findings: Finding[] = [];
+    for (const { step, before, index } of traces) {
+      const label = stepLabel(index, step);
+      if (step.kind === "roasting" && before.measuringCup === "in") {
+        findings.push(
+          nudge(
+            stepPath(index),
+            `${label} roasts with the measuring cup in; add the text step "${cupOut}" before it so the steam escapes (${ruleEvidence(knowledge, "measuring_cup_roasting")})`,
+          ),
+        );
+      } else if (
+        step.kind === "customized" &&
+        step.temperature >= boilTemperature &&
+        seconds(step) >= boilSeconds &&
+        before.liquidGrams >= boilLiquid &&
+        before.measuringCup === "out" &&
+        !before.splashGuard
+      ) {
+        findings.push(
+          nudge(
+            stepPath(index),
+            `${label} cooks about ${Math.round(before.liquidGrams)} g of liquid at ${step.temperature} °C for ${Math.round(seconds(step) / 60)} min with the measuring cup out and no splash guard, so it can boil over and splash; keep the cup in for cooking in liquid ("${cupIn}" before the step). Only when liquid should boil off, keep it out and add "${guard}" (${ruleEvidence(knowledge, "measuring_cup_open_boil_temperature")})`,
+            { key: "openBoil", params: { step: index + 1 } },
+          ),
+        );
+      }
+    }
+    return findings;
+  },
+};
+
+// Whether a step works a mass hard enough to bind it: a manual or turbo step from the given
+// speed, or a kneading program.
+function binds(step: RecipeStep, speed: number): boolean {
+  if (step.kind === "turbo" || step.kind.startsWith("kneading")) return true;
+  return step.kind === "customized" && step.speed >= speed;
+}
+
+export const massBindingRule: SanityRule = {
+  id: "mass_binding",
+  description:
+    "A cold forward manual step at mass_binding_weak_speed or lower for at most mass_binding_weak_seconds does not bind a firm shaped mass: reported when a dry binder went in since the bowl was emptied with no binding step since, the mass is shaped later or made of legumes, potatoes, grains or minced meat, and liquid is under mass_binding_liquid_share of the weighed contents (device-limits.json). Folding herbs into a mass already bound is fine. Nudge with a hint for the cook.",
+  check({ knowledge, traces }) {
+    const weakSpeed = ruleValue(knowledge, "mass_binding_weak_speed");
+    const weakSeconds = ruleValue(knowledge, "mass_binding_weak_seconds");
+    const boundSpeed = ruleValue(knowledge, "mass_binding_bound_speed");
+    const liquidShare = ruleValue(knowledge, "mass_binding_liquid_share");
+    const bindMax = massLimit(knowledge, "mass_bind_max").grams;
+    const text = knowledge.text;
+    const findings: Finding[] = [];
+    for (const { step, before, index } of traces) {
+      if (step.kind !== "customized" || step.temperature !== 0 || step.rotation !== "right")
+        continue;
+      if (step.speed > weakSpeed || seconds(step) > weakSeconds) continue;
+      const binderStep = before.binderStep;
+      if (binderStep === null || before.grams <= 0) continue;
+      const between = traces.slice(binderStep + 1, index);
+      if (between.some((trace) => binds(trace.step, boundSpeed))) continue;
+      if (before.liquidGrams >= liquidShare * before.grams) continue;
+      const shapedLater = traces
+        .slice(index + 1)
+        .some(
+          (trace) =>
+            trace.step.kind === "text" &&
+            text.shaping.test(trace.text.replace(text.shapingExceptions, " ")),
+        );
+      if (!shapedLater && !before.massBase) continue;
+      findings.push(
+        nudge(
+          stepPath(index),
+          `${stepLabel(index, step)} mixes a firm mass at speed ${step.speed} for ${seconds(step)} s after its binders went in; at speed ${weakSpeed} or lower for ${weakSeconds} s or less the blade barely moves such a mass. Instead ${ruleCorrection(knowledge, "mass_binding_weak_speed")}. A mass over ${bindMax} g (mass_bind_max) is bound in two halves, or by hand in a bowl when the source mixes it by hand (${ruleEvidence(knowledge, "mass_binding_weak_speed")})`,
+          { key: "weakBinding", params: { step: index + 1 } },
+        ),
+      );
     }
     return findings;
   },
@@ -985,10 +1160,14 @@ export const textStepTitleRule: SanityRule = {
 
 export const SANITY_RULES: readonly SanityRule[] = [
   heatUpRule,
+  sourceTimeRule,
+  longStepRule,
   bowlMaxRule,
   bowlMaxFoamingRule,
   turboRule,
   whiskRule,
+  measuringCupRule,
+  massBindingRule,
   flourRule,
   steamingWaterRule,
   textBeforeMachineStepRule,
@@ -1020,13 +1199,17 @@ export function checkSanity(
   };
   const errors: ValidationIssue[] = [];
   const warnings: string[] = [];
-  const nudges: ValidationIssue[] = [];
+  const nudges: SanityNudge[] = [];
   for (const rule of rules) {
     for (const finding of rule.check(ctx)) {
       if (finding.severity === "error") {
         errors.push({ path: finding.path, message: finding.message });
       } else if (finding.severity === "nudge") {
-        nudges.push({ path: finding.path, message: finding.message });
+        nudges.push({
+          path: finding.path,
+          message: finding.message,
+          ...(finding.hint ? { hint: finding.hint } : {}),
+        });
       } else {
         const text = finding.message.charAt(0).toUpperCase() + finding.message.slice(1);
         if (!warnings.includes(text)) warnings.push(text);

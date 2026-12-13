@@ -3,17 +3,26 @@
 // or the correction rounds are used up. Warnings never trigger a correction; they reach
 // the cook as review hints. Nudges (style problems such as a text step title that copies
 // its description) go back to the model once, together with any errors; after that round
-// a recipe whose only problems are nudges is accepted and the nudges become warnings.
+// a recipe whose only problems are nudges is accepted and the nudges become warnings. A
+// nudge that carries a hint for the cook adds it, in the output language, to the review
+// hints.
 
 import type { DeviceLimits } from "../recipe/limits.js";
-import { RecipeInputSchema, recipeInputJsonSchema, type RecipeInput } from "../recipe/schema.js";
+import {
+  RecipeInputSchema,
+  SCHEMA_LIMITS,
+  recipeInputJsonSchema,
+  type RecipeInput,
+} from "../recipe/schema.js";
 import { validateRecipeInput, type ValidationIssue } from "../recipe/validate.js";
+import { addCookHints, cookHintText } from "./cook-hints.js";
 import { DEFAULT_PRICES, estimateCost, type PriceTable } from "./cost.js";
 import { ConversionFailedError } from "./errors.js";
 import { selectTechniques, type Knowledge } from "./knowledge.js";
 import { deriveTextStepTitles, parseJsonOutput, setLocale, setServingUnit } from "./output.js";
 import { buildSystemPrompt, buildUserMessage, usableModes, type Category } from "./prompt.js";
-import { checkSanity } from "./sanity.js";
+import { insertMeasuringCupSteps } from "./repair.js";
+import { checkSanity, type SanityNudge } from "./sanity.js";
 import type {
   ConversionRequest,
   ConversionResult,
@@ -84,6 +93,16 @@ function nudgeWarning(issue: ValidationIssue): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// What goes back to the model: the problem, without the hint meant for the cook.
+const forModel = ({ path, message }: SanityNudge): ValidationIssue => ({ path, message });
+
+interface Accepted {
+  recipe: RecipeInput;
+  warnings: string[];
+  // Hints for the cook from nudges the recipe kept, in the output language.
+  cookHints: string[];
+}
+
 export function createConverter(options: ConverterOptions): Converter {
   const {
     generator,
@@ -147,11 +166,8 @@ export function createConverter(options: ConverterOptions): Converter {
       const corrections: CorrectionRound[] = [];
       // Whether the model has been told about nudges once already.
       let nudged = false;
-      let nudgeFallback: { recipe: RecipeInput; warnings: string[] } | null = null;
-      const accept = (
-        accepted: { recipe: RecipeInput; warnings: string[] },
-        attempt: number,
-      ): ConversionResult => {
+      let nudgeFallback: Accepted | null = null;
+      const accept = (accepted: Accepted, attempt: number): ConversionResult => {
         const total: TokenUsage = cost === undefined ? usage : { ...usage, costUsd: cost };
         logger.info(
           {
@@ -170,7 +186,10 @@ export function createConverter(options: ConverterOptions): Converter {
           corrections,
           usage: total,
           warnings: accepted.warnings,
-          reviewHints: [...(accepted.recipe.reviewHints ?? [])],
+          reviewHints: addCookHints(accepted.recipe.reviewHints ?? [], accepted.cookHints, {
+            max: SCHEMA_LIMITS.reviewHints.max,
+            itemMax: SCHEMA_LIMITS.reviewHints.itemMax,
+          }),
           provider: generator.provider,
           model,
         };
@@ -206,11 +225,24 @@ export function createConverter(options: ConverterOptions): Converter {
         const parsed = parseJsonOutput(output.json);
         let errors: ValidationIssue[];
         let warnings: string[] = [];
-        let pendingNudges: ValidationIssue[] = [];
+        let pendingNudges: SanityNudge[] = [];
         if (!parsed.ok) {
           errors = [{ path: "(answer)", message: parsed.message }];
         } else {
           lastJson = parsed.text;
+          // The cup goes back in before chopping without a correction round (repair.ts).
+          const cupRepair = insertMeasuringCupSteps(parsed.value, knowledge);
+          if (cupRepair.inserted.length > 0) {
+            logger.info(
+              { ...job, attempt, steps: cupRepair.inserted.map((index) => index + 1) },
+              "inserted a measuring cup step before chopping",
+            );
+            // A correction round sees the recipe the step paths of the findings refer to.
+            lastJson = JSON.stringify(parsed.value);
+          }
+          const cupHints = cupRepair.skipped.map((index) =>
+            cookHintText(knowledge.pack, { key: "cupIn", params: { step: index + 1 } }),
+          );
           deriveTextStepTitles(parsed.value, limits.recipe.stepTitle.max);
           setLocale(parsed.value, knowledge.locale);
           if (request.servingsSource !== "estimate") {
@@ -229,9 +261,15 @@ export function createConverter(options: ConverterOptions): Converter {
           const nudgeNow = sanity.nudges.length > 0 && !nudged && attempt <= maxCorrections;
           if (nudgeNow) pendingNudges = sanity.nudges;
           if (errors.length === 0 && validation.recipe) {
-            const accepted = {
+            const accepted: Accepted = {
               recipe: validation.recipe,
               warnings: [...warnings, ...sanity.nudges.map(nudgeWarning)],
+              cookHints: [
+                ...cupHints,
+                ...sanity.nudges.flatMap((issue) =>
+                  issue.hint ? [cookHintText(knowledge.pack, issue.hint)] : [],
+                ),
+              ],
             };
             // A recipe whose only problems are nudges is kept: if the nudge round makes it
             // worse, this one is the result.
@@ -242,12 +280,13 @@ export function createConverter(options: ConverterOptions): Converter {
         if (nudgeFallback && errors.length > 0) {
           logger.warn(
             { ...job, provider: generator.provider, model, attempt, errors: errors.length },
-            "the title correction broke the recipe, keeping the previous answer",
+            "the nudge round broke the recipe, keeping the previous answer",
           );
           return accept(nudgeFallback, attempt);
         }
         // Nudges go back to the model, but never count as errors of the conversion.
-        const sent = pendingNudges.length > 0 ? [...errors, ...pendingNudges] : errors;
+        const sent =
+          pendingNudges.length > 0 ? [...errors, ...pendingNudges.map(forModel)] : errors;
         if (pendingNudges.length > 0) nudged = true;
         if (errors.length > 0) lastErrors = errors;
         corrections.push({ attempt, errors: sent });

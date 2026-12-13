@@ -21,8 +21,12 @@ import {
   flourRule,
   heatUpRule,
   ingredientMappingRule,
+  longStepRule,
+  sourceTimeRule,
   ingredientReferencedRule,
   machineStepDescriptionRule,
+  massBindingRule,
+  measuringCupRule,
   parseListAmount,
   servingsRule,
   textStepTitleRule,
@@ -186,8 +190,13 @@ describe("heat_up", () => {
     expect(errors[0]?.message).toContain("1500 g");
   });
 
-  it("warns close to the minimum and accepts enough time", () => {
-    expect(run(heatUpRule, [...water, manual(100, 420, 1)]).warnings).toHaveLength(1);
+  it("accepts anything from half the minimum up, since a stated time includes heating", () => {
+    // tMin for 1500 g is about 686 s; official recipes run a fifth of first heatings below it.
+    expect(run(heatUpRule, [...water, manual(100, 420, 1)])).toEqual({
+      errors: [],
+      warnings: [],
+      nudges: [],
+    });
     expect(run(heatUpRule, [...water, manual(100, 900, 1)])).toEqual({
       errors: [],
       warnings: [],
@@ -224,7 +233,8 @@ describe("heat_up", () => {
     const minimum = Number(/at least (\d+) s/.exec(errors[0]?.message ?? "")?.[1]);
     const suggested = Number(/at least (\d+) min/.exec(errors[0]?.message ?? "")?.[1]);
     expect(suggested * 60).toBeGreaterThanOrEqual(minimum);
-    expect(errors[0]?.message).toContain("about 2.3 times the minimum");
+    expect(errors[0]?.message).toContain("add nothing on top of it");
+    expect(errors[0]?.message).not.toContain("times the minimum");
   });
 
   it("says when part of the mass is unknown", () => {
@@ -236,6 +246,81 @@ describe("heat_up", () => {
     expect(warnings[0]).toMatch(
       /^Step 2 \(customized\): the heat-up time was checked against 100 g/,
     );
+  });
+});
+
+describe("source_time", () => {
+  const water = [scale(500, "Wasser")];
+  const step = (seconds: number, sourceMinutes: number) =>
+    manual(100, seconds, 1, { sourceMinutes });
+
+  it("nudges a heated step well over the time the source states, with a hint", () => {
+    const { nudges, errors } = run(sourceTimeRule, [...water, step(2400, 30)]);
+    expect(errors).toEqual([]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.path).toBe("servingSize.steps[1].minutes");
+    expect(nudges[0]?.message).toContain("at most 30 min");
+    expect(nudges[0]?.hint).toEqual({
+      key: "sourceTime",
+      params: { step: 2, minutes: 40, sourceMinutes: 30 },
+    });
+  });
+
+  it("allows five minutes over the stated time and steps without one", () => {
+    expect(run(sourceTimeRule, [...water, step(2100, 30)]).nudges).toEqual([]);
+    expect(run(sourceTimeRule, [...water, step(2101, 30)]).nudges).toHaveLength(1);
+    // 0 means the source states no time.
+    expect(run(sourceTimeRule, [...water, step(2400, 0)]).nudges).toEqual([]);
+    expect(run(sourceTimeRule, [...water, manual(100, 2400, 1)]).nudges).toEqual([]);
+  });
+
+  it("allows the heat-up time when the stated time is too short to heat the bowl", () => {
+    // 2000 g need about 914 s to boil: a stated 3 min allows tMin + 120 s.
+    const big = [scale(2000, "Wasser")];
+    expect(run(sourceTimeRule, [...big, step(1020, 3)]).nudges).toEqual([]);
+    expect(run(sourceTimeRule, [...big, step(1200, 3)]).nudges).toHaveLength(1);
+    // Without any known weight there is no allowance; known grams count as a lower bound.
+    const unknown = [text("Wasser dazugeben."), step(1020, 3)];
+    expect(run(sourceTimeRule, unknown).nudges).toHaveLength(1);
+    const partly = [...big, text("Wasser dazugeben."), step(1020, 3)];
+    expect(run(sourceTimeRule, partly).nudges).toEqual([]);
+  });
+
+  it("checks other heated programs but not cold steps", () => {
+    const steam: RecipeStep = {
+      kind: "steaming",
+      title: "Dampfgaren",
+      minutes: 40,
+      seconds: 0,
+      sourceMinutes: 20,
+    };
+    expect(run(sourceTimeRule, [scale(1000, "Wasser"), steam]).nudges).toHaveLength(1);
+    expect(run(sourceTimeRule, [manual(0, 600, 4, { sourceMinutes: 1 })]).nudges).toEqual([]);
+  });
+});
+
+describe("long_step", () => {
+  it("nudges a manual step at 90 °C or more over 40 minutes, with a hint", () => {
+    const { nudges } = run(longStepRule, [manual(100, 2700, 1)]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.hint).toEqual({ key: "longStep", params: { step: 1, minutes: 45 } });
+    expect(run(longStepRule, [manual(95, 2520, 1, { sourceMinutes: 38 })]).nudges).toHaveLength(1);
+  });
+
+  it("accepts 40 minutes, lower temperatures and long source times", () => {
+    expect(run(longStepRule, [manual(100, 2400, 1)]).nudges).toEqual([]);
+    expect(run(longStepRule, [manual(100, 2401, 1)]).nudges).toHaveLength(1);
+    expect(run(longStepRule, [manual(90, 2401, 1)]).nudges).toHaveLength(1);
+    expect(run(longStepRule, [manual(85, 2401, 1)]).nudges).toEqual([]);
+    // sourceMinutes 39 is under the floor of 40 and within source_time's slack (39 + 5 min).
+    expect(run(longStepRule, [manual(100, 2401, 1, { sourceMinutes: 39 })]).nudges).toHaveLength(1);
+    expect(run(longStepRule, [manual(100, 2401, 1, { sourceMinutes: 40 })]).nudges).toEqual([]);
+    expect(run(longStepRule, [manual(85, 3600, 1)]).nudges).toEqual([]);
+    expect(run(longStepRule, [manual(100, 3600, 1, { sourceMinutes: 60 })]).nudges).toEqual([]);
+  });
+
+  it("leaves a step over its source time to source_time", () => {
+    expect(run(longStepRule, [manual(100, 2700, 1, { sourceMinutes: 30 })]).nudges).toEqual([]);
   });
 });
 
@@ -289,6 +374,201 @@ describe("whisk", () => {
     ];
     expect(run(whiskRule, removed).errors).toEqual([]);
     expect(run(whiskRule, [text("Rühraufsatz einsetzen."), turbo]).errors).toHaveLength(1);
+  });
+});
+
+describe("measuring_cup", () => {
+  const out = text("Den Messbecher aus dem Deckel entfernen.");
+  const back = text("Den Messbecher in den Deckel einsetzen.");
+  const guard = text("Kocheinsatz als Spritzschutz auf den Deckel setzen.");
+  const roast: RecipeStep = {
+    kind: "roasting",
+    title: "Andünsten",
+    temperature: 120,
+    minutes: 3,
+    seconds: 0,
+  };
+  const water = scale(1200, "Wasser");
+
+  it("never reports chopping with the cup out, which the converter repairs itself", () => {
+    const result = run(measuringCupRule, [
+      out,
+      roast,
+      manual(0, 10, 7),
+      turbo,
+      { kind: "puree", title: "Pürieren", minutes: 1, seconds: 0 },
+    ]);
+    expect(result).toEqual({ errors: [], warnings: [], nudges: [] });
+  });
+
+  it("nudges roasting with the cup in", () => {
+    const { nudges, errors } = run(measuringCupRule, [scale(20, "Öl"), roast]);
+    expect(errors).toEqual([]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.message).toContain("Den Messbecher aus dem Deckel entfernen.");
+    expect(run(measuringCupRule, [out, roast]).nudges).toEqual([]);
+  });
+
+  it("nudges a long open boil with a lot of liquid and no splash guard", () => {
+    const long = manual(100, 1500, 1, { rotation: "left" });
+    const { nudges } = run(measuringCupRule, [water, out, long]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.path).toBe("servingSize.steps[2]");
+    expect(nudges[0]?.message).toContain("1200 g");
+    expect(nudges[0]?.message).toContain("Kocheinsatz als Spritzschutz auf den Deckel setzen");
+  });
+
+  it("accepts the cup in, the splash guard, short or cool steps and little liquid", () => {
+    const long = manual(100, 1500, 1);
+    const clean = { errors: [], warnings: [], nudges: [] };
+    expect(run(measuringCupRule, [water, long])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, guard, long])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, manual(100, 540, 1)])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, manual(90, 1500, 1)])).toEqual(clean);
+    expect(run(measuringCupRule, [scale(250, "Wasser"), out, long])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, back, long])).toEqual(clean);
+  });
+
+  it("uses the exact boil thresholds: 95 °C, 600 s, 300 g", () => {
+    const at = (temperature: number, time: number, liquid: number) =>
+      run(measuringCupRule, [scale(liquid, "Wasser"), out, manual(temperature, time, 1)]).nudges
+        .length;
+    expect(at(95, 600, 300)).toBe(1);
+    expect(at(94, 600, 300)).toBe(0);
+    expect(at(95, 599, 300)).toBe(0);
+    expect(at(95, 600, 299)).toBe(0);
+  });
+
+  it("skips the boil check when the liquid has no known weight", () => {
+    const steps = [text("Wasser dazugeben."), out, manual(100, 1500, 1)];
+    expect(run(measuringCupRule, steps).nudges).toEqual([]);
+  });
+
+  it("reads English step texts", () => {
+    const steps = [
+      scale(1200, "water", "into the blender jug"),
+      text("Remove the measuring beaker from the lid."),
+      manual(100, 1500, 1),
+      manual(0, 5, 8),
+    ];
+    const result = run(measuringCupRule, steps, [], { knowledge: englishKnowledge });
+    expect(result.nudges).toHaveLength(1);
+    expect(result.errors).toEqual([]);
+  });
+});
+
+describe("mass_binding", () => {
+  const lentils = scale(900, "gegarte Linsen");
+  const crumbs = scale(120, "Semmelbrösel");
+  const shape = text("Mit feuchten Händen 16 Bratlinge formen.");
+
+  it("nudges a slow short stir of a firm mass after its binders, with a hint", () => {
+    const { nudges, errors } = run(massBindingRule, [lentils, crumbs, manual(0, 30, 3), shape]);
+    expect(errors).toEqual([]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.path).toBe("servingSize.steps[2]");
+    expect(nudges[0]?.message).toContain("speed 5-6 for 10-20 s");
+    expect(nudges[0]?.hint).toEqual({ key: "weakBinding", params: { step: 3 } });
+    // Without a shaping step the base alone is enough.
+    expect(run(massBindingRule, [lentils, crumbs, manual(0, 20, 2)]).nudges).toHaveLength(1);
+  });
+
+  it("accepts folding herbs into a mass bound at speed 4 or more", () => {
+    const herbs = scale(60, "Petersilie");
+    const steps = [lentils, crumbs, manual(0, 15, 6), herbs, manual(0, 20, 3), shape];
+    expect(run(massBindingRule, steps).nudges).toEqual([]);
+    const kneaded: RecipeStep = {
+      kind: "kneading_soft_dough",
+      title: "Kneten",
+      minutes: 1,
+      seconds: 0,
+    };
+    expect(
+      run(massBindingRule, [lentils, crumbs, kneaded, manual(0, 20, 3), shape]).nudges,
+    ).toEqual([]);
+  });
+
+  it("leaves batters, reverse folding, long steps, heated steps and masses without binder alone", () => {
+    const clean = { errors: [], warnings: [], nudges: [] };
+    expect(
+      run(massBindingRule, [lentils, crumbs, scale(600, "Milch"), manual(0, 30, 3), shape]),
+    ).toEqual(clean);
+    expect(
+      run(massBindingRule, [lentils, crumbs, manual(0, 30, 3, { rotation: "left" }), shape]),
+    ).toEqual(clean);
+    expect(run(massBindingRule, [lentils, crumbs, manual(0, 45, 3), shape])).toEqual(clean);
+    expect(run(massBindingRule, [lentils, crumbs, manual(90, 30, 2), shape])).toEqual(clean);
+    expect(run(massBindingRule, [lentils, manual(0, 30, 3), shape])).toEqual(clean);
+    expect(run(massBindingRule, [scale(300, "Zucker"), crumbs, manual(0, 30, 3)])).toEqual(clean);
+  });
+
+  it("does not take moulds, vanilla beans or savory for a shaped mass", () => {
+    const sugar = scale(300, "Zucker");
+    const flour = scale(200, "Mehl");
+    expect(
+      run(massBindingRule, [sugar, flour, manual(0, 20, 3), text("Den Teig in die Formen füllen.")])
+        .nudges,
+    ).toEqual([]);
+    expect(
+      run(massBindingRule, [scale(20, "Bohnenkraut"), flour, manual(0, 20, 3)]).nudges,
+    ).toEqual([]);
+    expect(
+      run(
+        massBindingRule,
+        [
+          scale(10, "vanilla bean", "into the blender jug"),
+          scale(200, "flour", "into the blender jug"),
+          manual(0, 20, 3),
+        ],
+        [],
+        { knowledge: englishKnowledge },
+      ).nudges,
+    ).toEqual([]);
+    // The head of a compound still counts.
+    expect(
+      run(massBindingRule, [scale(500, "Kidneybohnen"), flour, manual(0, 20, 3)]).nudges,
+    ).toHaveLength(1);
+    expect(
+      run(massBindingRule, [sugar, flour, manual(0, 20, 3), text("Kugeln formen.")]).nudges,
+    ).toHaveLength(1);
+  });
+
+  it("reads its thresholds from the knowledge base, with exact boundaries", () => {
+    const base = [lentils, crumbs];
+    expect(run(massBindingRule, [...base, manual(0, 30, 3)]).nudges).toHaveLength(1);
+    expect(run(massBindingRule, [...base, manual(0, 31, 3)]).nudges).toEqual([]);
+    expect(run(massBindingRule, [...base, manual(0, 30, 4)]).nudges).toEqual([]);
+    // Bound at speed 4 before: folding afterwards is fine; speed 3 before is not binding.
+    expect(run(massBindingRule, [...base, manual(0, 10, 4), manual(0, 20, 3)]).nudges).toEqual([]);
+    expect(run(massBindingRule, [...base, manual(0, 10, 3), manual(0, 20, 3)]).nudges).toHaveLength(
+      2,
+    );
+    // Liquid share 0.3 of the weighed contents: 900 + 120 + 437 g water is just under, 438 g not.
+    expect(
+      run(massBindingRule, [...base, scale(437, "Wasser"), manual(0, 20, 3)]).nudges,
+    ).toHaveLength(1);
+    expect(run(massBindingRule, [...base, scale(438, "Wasser"), manual(0, 20, 3)]).nudges).toEqual(
+      [],
+    );
+    const message = run(massBindingRule, [...base, manual(0, 30, 3)]).nudges[0]?.message ?? "";
+    expect(message).toContain("at speed 3 or lower for 30 s or less");
+    expect(message).toContain("over 1250 g (mass_bind_max)");
+  });
+
+  it("forgets the binder when the bowl is emptied", () => {
+    const steps = [lentils, crumbs, text("Die Masse umfüllen."), lentils, manual(0, 30, 3), shape];
+    expect(run(massBindingRule, steps).nudges).toEqual([]);
+  });
+
+  it("reads English step texts", () => {
+    const steps = [
+      scale(900, "cooked lentils", "into the blender jug"),
+      scale(120, "breadcrumbs", "into the blender jug"),
+      manual(0, 30, 3),
+      text("Shape 16 patties with wet hands."),
+    ];
+    const result = run(massBindingRule, steps, [], { knowledge: englishKnowledge });
+    expect(result.nudges).toHaveLength(1);
   });
 });
 
@@ -1046,10 +1326,14 @@ describe("checkSanity", () => {
   it("runs every rule and keeps each warning once", () => {
     expect(SANITY_RULES.map((rule) => rule.id)).toEqual([
       "heat_up",
+      "source_time",
+      "long_step",
       "bowl_max",
       "bowl_max_foaming",
       "turbo_limits",
       "whisk",
+      "measuring_cup",
+      "mass_binding",
       "flour_max_per_knead",
       "steaming_liquid_min",
       "text_before_machine_step",

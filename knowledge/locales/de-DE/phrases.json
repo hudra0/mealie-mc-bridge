@@ -4,6 +4,7 @@
   "standardPhrases": {
     "measuringCupOut": "Den Messbecher aus dem Deckel entfernen.",
     "measuringCupIn": "Den Messbecher in den Deckel einsetzen.",
+    "measuringCupInTitle": "Messbecher einsetzen",
     "pushDown": "mit dem Spatel nach unten schieben",
     "whiskIn": "Rühraufsatz einsetzen",
     "whiskOut": "Rühraufsatz entfernen",
@@ -25,6 +26,7 @@
     "serve": "servieren",
     "preheatOven": "Backofen vorheizen",
     "refillWater": "Wasser nachfüllen",
+    "nextStepIfNeeded": "Bei Bedarf den nächsten Schritt ausführen, ansonsten überspringen.",
     "bowl": "Mixbehälter",
     "and": "und",
     "weighInContainer": "Eine Schüssel auf den Mixbehälter stellen und darin 50 g Milch abwiegen.",
@@ -109,6 +111,23 @@
     "fit": ["einsetzen", "aufsetzen", "einstecken", "anbringen"],
     "remove": ["entfernen", "abnehmen", "herausnehmen", "entnehmen"]
   },
+  "measuringCupPhrases": {
+    "accessory": ["messbecher"],
+    "insert": ["setzen", "eingesetzt", "aufgesetzt", "stecken", "verschließen", "verschliessen"],
+    "remove": ["entfernen", "entfernt", "nehmen", "genommen", "weglassen"],
+    "without": ["^ohne$"],
+    "negation": ["^nicht$", "^nie$", "^niemals$", "^keinesfalls$"],
+    "joiners": ["^und$", "^dann$", "^danach$", "^sowie$"],
+    "asMeasure": ["^ein$", "^einen$", "^einem$", "^eines$", "^halben$"]
+  },
+  "splashGuardPhrases": ["spritzschutz"],
+  "cookHints": {
+    "cupIn": "Vor Schritt {step} den Messbecher in den Deckel einsetzen: der Schritt zerkleinert oder püriert, und ohne Messbecher kann Inhalt herausspritzen.",
+    "openBoil": "Schritt {step} kocht ohne Messbecher und ohne Spritzschutz. Kocht es über oder spritzt es, den Messbecher einsetzen.",
+    "sourceTime": "Schritt {step} läuft {minutes} Min., das Originalrezept nennt höchstens {sourceMinutes} Min. Den Garzustand früher prüfen.",
+    "longStep": "Schritt {step} läuft {minutes} Min. am Stück. Den Garzustand nach der Hälfte der Zeit prüfen und den Schritt bei Bedarf früher beenden.",
+    "weakBinding": "Schritt {step} rührt die feste Masse nur langsam. Bewegt sie sich nicht, mit dem Spatel nachhelfen oder die Masse in einer Schüssel von Hand mischen."
+  },
   "measureWords": [
     "x$",
     "cm",
@@ -149,8 +168,53 @@
     ],
     "liquid": ["wasser", "brühe", "fond", "milch", "wein", "saft"],
     "flour": ["mehl"],
-    "water": ["wasser"]
+    "water": ["wasser"],
+    "binder": [
+      "brösel",
+      "paniermehl",
+      "mehl",
+      "haferflock",
+      "grieß",
+      "stärke",
+      "couscous",
+      "semmelwürfel"
+    ],
+    "massBase": [
+      "linse",
+      "kartoffel",
+      "kichererbse",
+      "bohne",
+      "erbse",
+      "hackfleisch",
+      "reis",
+      "quinoa",
+      "hirse",
+      "bulgur",
+      "polenta"
+    ]
   },
+  "shapingExceptions": [
+    "^in die formen",
+    "^in den formen",
+    "^in formen",
+    "^die formen",
+    "^den formen",
+    "^beide formen",
+    "^formen füllen",
+    "^formen einfetten",
+    "^formen fetten"
+  ],
+  "massBaseExceptions": ["kaffeebohne", "kakaobohne", "vanillebohne", "bohnenkraut"],
+  "shapingPhrases": [
+    "^formen",
+    "^geformt",
+    "^abstechen",
+    "feuchten händen",
+    "nassen händen",
+    "^zu kugeln",
+    "^zu bällchen",
+    "^zu talern"
+  ],
   "matching": {
     "stopwords": [
       "frisch",

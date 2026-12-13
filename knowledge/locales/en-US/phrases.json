@@ -4,6 +4,7 @@
   "standardPhrases": {
     "measuringCupOut": "Remove the measuring beaker from the lid.",
     "measuringCupIn": "Insert the measuring beaker into the lid.",
+    "measuringCupInTitle": "Insert measuring beaker",
     "pushDown": "Use the spatula to scrape down the inside of the blender jug.",
     "whiskIn": "Insert the mixer attachment into the blender jug.",
     "whiskOut": "Remove the mixer attachment.",
@@ -109,17 +110,16 @@
   },
   "measuringCupPhrases": {
     "accessory": ["measuring beaker", "measuring cup"],
-    "insert": ["^insert", "^put back", "^put in", "^replace", "^fit"],
-    "remove": ["^remove", "^take out", "^take off", "^lift out"],
-    "without": [
-      "without the measuring beaker",
-      "without measuring beaker",
-      "without the measuring cup",
-      "without measuring cup"
-    ]
+    "insert": ["^insert", "^put", "^place", "^close", "^replace", "^fit", "^return"],
+    "remove": ["^remove", "^take", "^lift"],
+    "without": ["^without$"],
+    "negation": ["^not$", "^never$", "^don't$", "^do not$"],
+    "joiners": ["^and$", "^then$"],
+    "asMeasure": ["^a$", "^one$", "^half a$"]
   },
   "splashGuardPhrases": ["splash guard"],
   "cookHints": {
+    "cupIn": "Insert the measuring beaker into the lid before step {step}: the step chops or blends, and without the beaker food can spray out.",
     "openBoil": "Step {step} boils without the measuring beaker or a splash guard. If it boils over or splashes, insert the measuring beaker.",
     "sourceTime": "Step {step} runs {minutes} min; the original recipe gives at most {sourceMinutes} min. Check whether it is done earlier.",
     "longStep": "Step {step} runs {minutes} min in one go. Check whether it is done halfway through and stop the step early if it is.",
@@ -192,6 +192,14 @@
       "polenta"
     ]
   },
+  "massBaseExceptions": [
+    "vanilla bean",
+    "vanilla pod",
+    "coffee bean",
+    "cocoa bean",
+    "jelly bean",
+    "sweet pea"
+  ],
   "shapingPhrases": ["^shape", "^form into", "^form the", "^roll into", "wet hands", "damp hands"],
   "matching": {
     "stopwords": [

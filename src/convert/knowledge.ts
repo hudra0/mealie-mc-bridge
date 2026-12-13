@@ -303,6 +303,7 @@ export const REQUIRED_PHRASES = [
   "whiskOut",
   "rinseBowl",
   "measuringCupIn",
+  "measuringCupInTitle",
   "measuringCupOut",
   "basketSplashGuard",
 ] as const;

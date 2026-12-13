@@ -8,6 +8,7 @@ import type { LocalePack } from "../locale/pack.js";
 // Every hint a rule may give, with the parameters its text may name as {name}.
 export const COOK_HINT_PARAMS = {
   openBoil: ["step"],
+  cupIn: ["step"],
   sourceTime: ["step", "minutes", "sourceMinutes"],
   longStep: ["step", "minutes"],
   weakBinding: ["step"],
@@ -32,19 +33,6 @@ export function cookHintText(pack: LocalePack, hint: CookHint): string {
   const template = pack.phrases.cookHints[hint.key] ?? hint.key;
   return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
     name in hint.params ? String(hint.params[name]) : whole,
-  );
-}
-
-// Whether a review hint of the model already says what the cook hint says: it names every
-// number of the hint other than the step ("18 Minuten statt 3-4 Minuten" covers a hint on
-// 18 against 4 minutes). A hint with no such number is never covered this way.
-export function coveredBy(hint: CookHint, reviewHints: readonly string[]): boolean {
-  const numbers = Object.entries(hint.params)
-    .filter(([name]) => name !== "step")
-    .map(([, value]) => String(value));
-  if (numbers.length === 0) return false;
-  return reviewHints.some((text) =>
-    numbers.every((number) => new RegExp(`(?<![\\d.,])${number}(?![\\d])`).test(text)),
   );
 }
 

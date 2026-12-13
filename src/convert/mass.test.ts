@@ -13,7 +13,8 @@ import {
   HOT_ADDITION_C,
   amountMentions,
   clauses,
-  cupChange,
+  applyCupText,
+  cupEvents,
   densityOf,
   entryGrams,
   gramsFor,
@@ -482,17 +483,96 @@ describe("traceBowl", () => {
     ]);
   });
 
-  it("reads the measuring cup in English step texts", () => {
+  describe("measuring cup in step texts (synthetic)", () => {
     const e = english.text;
-    expect(cupChange(e, "Remove the measuring beaker from the lid")).toBe("out");
-    expect(cupChange(e, "Insert the measuring beaker into the lid")).toBe("in");
-    expect(cupChange(e, "Put the cooking pot on the lid as a splash guard")).toBe("guard");
-    expect(cupChange(e, "Cook without the measuring beaker")).toBe("out");
-    expect(cupChange(e, "Pour the oil onto the lid so it runs along the measuring beaker")).toBe(
-      null,
-    );
-    expect(cupChange(t, "Rühraufsatz einsetzen und den Messbecher entfernen")).toBe("out");
-    expect(cupChange(t, "Zwiebel schälen")).toBe(null);
+    const out = { measuringCup: "out" as const, splashGuard: true };
+    const inside = { measuringCup: "in" as const, splashGuard: false };
+    type Cup = Parameters<typeof applyCupText>[2];
+    const read = (rules: typeof t, source: string, from: Cup = inside) =>
+      applyCupText(rules, source, from);
+
+    it("lets the last action of a sentence win", () => {
+      for (const [rules, source] of [
+        [
+          t,
+          "Den Messbecher abnehmen, Butter durch die Öffnung geben und den Messbecher wieder aufsetzen.",
+        ],
+        [t, "Den Messbecher entfernen, das Öl zugeben und den Messbecher wieder einsetzen."],
+        [e, "Remove the measuring beaker, add the butter and put the measuring beaker back."],
+      ] as const) {
+        expect(read(rules, source), source).toEqual(inside);
+      }
+      expect(
+        cupEvents(
+          t,
+          "Den Messbecher entfernen und den Kocheinsatz als Spritzschutz auf den Deckel setzen.",
+        ),
+      ).toEqual(["out", "guard"]);
+    });
+
+    it("counts the splash guard only when it is put on", () => {
+      for (const [rules, source] of [
+        [t, "Den Spritzschutz abnehmen und den Messbecher einsetzen."],
+        [t, "Kocheinsatz (Spritzschutz) entfernen, Messbecher wieder einsetzen."],
+        [t, "Ohne Spritzschutz weiterkochen, Messbecher einsetzen."],
+        [e, "Remove the splash guard and insert the measuring beaker."],
+      ] as const) {
+        expect(read(rules, source, out), source).toEqual(inside);
+      }
+      expect(read(e, "Put the cooking pot on the lid as a splash guard.")).toEqual(out);
+      expect(read(t, "Den Spritzschutz abnehmen.", out)).toEqual({
+        measuringCup: "out",
+        splashGuard: false,
+      });
+    });
+
+    it("knows the ways of putting the cup in", () => {
+      const off = { measuringCup: "out" as const, splashGuard: false };
+      for (const [rules, source] of [
+        [t, "Den Messbecher auf den Deckel setzen."],
+        [t, "Messbecher in die Deckelöffnung stecken."],
+        [t, "Deckelöffnung mit dem Messbecher verschließen."],
+        [t, "Den Messbecher in den Deckel einsetzen."],
+        [e, "Put the measuring beaker back in."],
+        [e, "Place the measuring beaker in the lid."],
+        [e, "Close the lid opening with the measuring beaker."],
+        [e, "Insert the measuring beaker into the lid."],
+      ] as const) {
+        expect(read(rules, source, off), source).toEqual(inside);
+      }
+    });
+
+    it("takes the cup out", () => {
+      for (const [rules, source] of [
+        [t, "Den Messbecher aus dem Deckel entfernen."],
+        [t, "Ohne Messbecher 2 Minuten weiterrühren."],
+        [t, "Rühraufsatz einsetzen und den Messbecher entfernen."],
+        [e, "Remove the measuring beaker from the lid."],
+        [e, "Cook without the measuring beaker."],
+        [e, "Remove the measuring beaker and put in the butter."],
+      ] as const) {
+        expect(read(rules, source).measuringCup, source).toBe("out");
+      }
+    });
+
+    it("changes nothing on a negation, a measure or an unknown wording", () => {
+      for (const [rules, source] of [
+        [t, "Den Messbecher nicht entfernen."],
+        [e, "Do not remove the measuring beaker."],
+        [t, "Nicht ohne Messbecher pürieren."],
+        [e, "Never blend without the measuring beaker."],
+        [t, "1 Messbecher Wasser zugeben."],
+        [t, "Einen Messbecher Wasser dazugeben und weiterrühren."],
+        [e, "Add a measuring beaker of water."],
+        [e, "Pour the oil onto the lid so it runs along the measuring beaker."],
+        [t, "Das Öl langsam auf den Deckel gießen, sodass es am Messbecher entlang läuft."],
+        [t, "Den Messbecher bereithalten."],
+        [t, "Zwiebel schälen."],
+      ] as const) {
+        expect(cupEvents(rules, source), source).toEqual([]);
+        expect(read(rules, source, out), source).toEqual(out);
+      }
+    });
   });
 
   it("lowers the temperature to the mixing temperature when cold contents go in", () => {

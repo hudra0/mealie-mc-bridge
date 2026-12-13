@@ -227,13 +227,18 @@ export const packPhrasesSchema = z.looseObject({
     fit: phraseList,
     remove: phraseList,
   }),
-  // The measuring cup in the lid opening: the word for it, the verbs that put it in or take
-  // it out, and phrases that run a step without it ("ohne Messbecher").
+  // The measuring cup in the lid opening, read per part of a sentence: the word for it, the
+  // verbs that put it in or take it out (they also take off the splash guard), the word for
+  // "without", negations that cancel the part, the words that join two actions in one
+  // sentence, and the words before the cup that make it a measure ("ein Messbecher Wasser").
   measuringCupPhrases: z.looseObject({
     accessory: phraseList.min(1),
     insert: phraseList.min(1),
     remove: phraseList.min(1),
-    without: phraseList,
+    without: phraseList.min(1),
+    negation: phraseList.min(1),
+    joiners: phraseList.min(1),
+    asMeasure: phraseList,
   }),
   // The cooking basket set on the lid as a splash guard, which also means the cup is out.
   splashGuardPhrases: phraseList.min(1),
@@ -255,8 +260,12 @@ export const packPhrasesSchema = z.looseObject({
     binder: textList.min(1),
     massBase: textList.min(1),
   }),
-  // A text step that shapes a mass by hand ("mit feuchten Händen formen").
+  // A text step that shapes a mass by hand ("mit feuchten Händen formen"), and phrases that
+  // look like it but are not ("in die Formen füllen").
   shapingPhrases: phraseList.min(1),
+  shapingExceptions: phraseList.default([]),
+  // Names that contain a mass-base word but are something else ("vanilla bean").
+  massBaseExceptions: phraseList.default([]),
   matching: z.looseObject({
     stopwords: textList,
     // Endings stripped so singular and plural meet, tried in order.

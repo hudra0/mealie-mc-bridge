@@ -174,6 +174,33 @@ describe("createConverter", () => {
     ]);
   });
 
+  it("puts the measuring cup back before puréeing itself, without a correction round", async () => {
+    const open = soupWith((_, step) => {
+      step(2).description = "Mit dem Spatel nach unten schieben und den Messbecher entfernen.";
+      // The cup goes back in before the simmer, but the step before puréeing takes it out.
+      step(5).description =
+        "Kürbis in Stücke schneiden und mit den Linsen in den Mixbehälter geben. Den Messbecher einsetzen.";
+      step(8).description = "Den Messbecher entfernen.";
+      step(8).title = "Messbecher entfernen";
+    });
+    const { generator, calls } = fakeGenerator([open]);
+    const { log, info } = logger();
+    const result = await converter(generator, { logger: log }).convert(request);
+    expect(calls).toHaveLength(1);
+    expect(result.attempts).toBe(1);
+    const steps = result.recipe.servingSize.steps;
+    expect(steps[9]).toMatchObject({
+      kind: "text",
+      description: "Den Messbecher in den Deckel einsetzen.",
+    });
+    expect(steps[9]?.title).toBe("Messbecher einsetzen");
+    expect(steps[10]?.kind).toBe("puree");
+    expect(info).toHaveBeenCalledWith(
+      expect.objectContaining({ steps: [10] }),
+      "inserted a measuring cup step before chopping",
+    );
+  });
+
   it("never reports a nudge as an error of a failed conversion", async () => {
     const both = soupWith((_, step) => {
       step(0).title = "Zwiebel schälen und halbieren, Knoblauch schälen";

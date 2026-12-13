@@ -7,7 +7,7 @@
 // the active pack. Words read on the source recipe (liquids for cup amounts, "plus more",
 // density words) may be in any language, so those lists join the words of every pack.
 
-import { phraseRegex } from "../locale/matcher.js";
+import { phraseRegex, phraseSource } from "../locale/matcher.js";
 import type { LocalePack, UnitConcept, UnitVocabularyEntry } from "../locale/pack.js";
 
 export interface WhiskRules {
@@ -16,14 +16,17 @@ export interface WhiskRules {
   remove: RegExp;
 }
 
-// The words for the measuring cup: an expression for the cup itself, the verbs that put it
-// in or take it out (global, so every occurrence can be found), and phrases that run a step
-// without it.
+// The words for the measuring cup (see cupEvents in mass.ts). accessory, insert and remove
+// are global, so every occurrence can be found; parts splits a sentence into its actions;
+// asMeasure matches the word right before the cup when the cup is a measure.
 export interface MeasuringCupRules {
   accessory: RegExp;
   insert: RegExp;
   remove: RegExp;
   without: RegExp;
+  negation: RegExp;
+  parts: RegExp;
+  asMeasure: RegExp;
 }
 
 export interface TextRules {
@@ -47,6 +50,8 @@ export interface TextRules {
   whisk: WhiskRules;
   measuringCup: MeasuringCupRules;
   splashGuard: RegExp;
+  shapingExceptions: RegExp;
+  massBaseExceptions: RegExp;
   // Matches at the start of the words after a number that make it a size, time or setting.
   measureWord: RegExp;
   // The unit words of step texts, longest first, lower case.
@@ -166,12 +171,24 @@ export function createTextRules(
       remove: phraseRegex(p.whiskPhrases.remove),
     },
     measuringCup: {
-      accessory: phraseRegex(p.measuringCupPhrases.accessory),
+      accessory: globalRegex(phraseRegex(p.measuringCupPhrases.accessory)),
       insert: globalRegex(phraseRegex(p.measuringCupPhrases.insert)),
       remove: globalRegex(phraseRegex(p.measuringCupPhrases.remove)),
       without: phraseRegex(p.measuringCupPhrases.without),
+      negation: phraseRegex(p.measuringCupPhrases.negation),
+      parts: new RegExp(
+        `[,;:.!?]|\\s(?:${p.measuringCupPhrases.joiners.map(phraseSource).join("|")})\\s`,
+        "iu",
+      ),
+      asMeasure: new RegExp(
+        `(?:\\d|[½¼¾]|${p.measuringCupPhrases.asMeasure.map(phraseSource).join("|") || "(?!)"})\\s*$`,
+        "iu",
+      ),
     },
     splashGuard: phraseRegex(p.splashGuardPhrases),
+    shaping: phraseRegex(p.shapingPhrases),
+    shapingExceptions: globalRegex(phraseRegex(p.shapingExceptions)),
+    massBaseExceptions: globalRegex(phraseRegex(p.massBaseExceptions)),
     measureWord: phraseRegex(p.measureWords, { anchored: true }),
     unitWords,
     unitCode: (spelling) => {
@@ -185,7 +202,6 @@ export function createTextRules(
     waterWords: p.ingredientWords.water.map(stem),
     binderWords: p.ingredientWords.binder.map(stem),
     massBaseWords: p.ingredientWords.massBase.map(stem),
-    shaping: phraseRegex(p.shapingPhrases),
     densityWords,
     cupLiquidWords: unique(
       all.flatMap((source) => source.units.liquidWords.map((w) => w.toLowerCase())),

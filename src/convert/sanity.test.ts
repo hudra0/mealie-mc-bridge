@@ -382,24 +382,15 @@ describe("measuring_cup", () => {
   };
   const water = scale(1200, "Wasser");
 
-  it("rejects chopping, turbo and puréeing with the cup out until it goes back in", () => {
-    const { errors } = run(measuringCupRule, [
+  it("never reports chopping with the cup out, which the converter repairs itself", () => {
+    const result = run(measuringCupRule, [
       out,
       roast,
-      manual(0, 6, 6),
       manual(0, 10, 7),
       turbo,
       { kind: "puree", title: "Pürieren", minutes: 1, seconds: 0 },
-      back,
-      manual(0, 10, 8),
     ]);
-    expect(errors.map((issue) => issue.path)).toEqual([
-      "servingSize.steps[3]",
-      "servingSize.steps[4]",
-      "servingSize.steps[5]",
-    ]);
-    expect(errors[0]?.message).toContain("Den Messbecher in den Deckel einsetzen.");
-    expect(errors[0]?.message).toContain("862 of 863");
+    expect(result).toEqual({ errors: [], warnings: [], nudges: [] });
   });
 
   it("nudges roasting with the cup in", () => {
@@ -444,7 +435,7 @@ describe("measuring_cup", () => {
     ];
     const result = run(measuringCupRule, steps, [], { knowledge: englishKnowledge });
     expect(result.nudges).toHaveLength(1);
-    expect(result.errors).toHaveLength(1);
+    expect(result.errors).toEqual([]);
   });
 });
 

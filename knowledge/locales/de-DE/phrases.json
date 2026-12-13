@@ -4,6 +4,7 @@
   "standardPhrases": {
     "measuringCupOut": "Den Messbecher aus dem Deckel entfernen.",
     "measuringCupIn": "Den Messbecher in den Deckel einsetzen.",
+    "measuringCupInTitle": "Messbecher einsetzen",
     "pushDown": "mit dem Spatel nach unten schieben",
     "whiskIn": "Rühraufsatz einsetzen",
     "whiskOut": "Rühraufsatz entfernen",
@@ -112,12 +113,16 @@
   },
   "measuringCupPhrases": {
     "accessory": ["messbecher"],
-    "insert": ["einsetzen", "eingesetzt", "aufsetzen", "einstecken", "zurücksetzen"],
-    "remove": ["entfernen", "abnehmen", "herausnehmen", "entnehmen", "weglassen"],
-    "without": ["ohne messbecher", "ohne den messbecher", "ohne eingesetzten messbecher"]
+    "insert": ["setzen", "eingesetzt", "aufgesetzt", "stecken", "verschließen", "verschliessen"],
+    "remove": ["entfernen", "entfernt", "nehmen", "genommen", "weglassen"],
+    "without": ["^ohne$"],
+    "negation": ["^nicht$", "^nie$", "^niemals$", "^keinesfalls$"],
+    "joiners": ["^und$", "^dann$", "^danach$", "^sowie$"],
+    "asMeasure": ["^ein$", "^einen$", "^einem$", "^eines$", "^halben$"]
   },
   "splashGuardPhrases": ["spritzschutz"],
   "cookHints": {
+    "cupIn": "Vor Schritt {step} den Messbecher in den Deckel einsetzen: der Schritt zerkleinert oder püriert, und ohne Messbecher kann Inhalt herausspritzen.",
     "openBoil": "Schritt {step} kocht ohne Messbecher und ohne Spritzschutz. Kocht es über oder spritzt es, den Messbecher einsetzen.",
     "sourceTime": "Schritt {step} läuft {minutes} Min., das Originalrezept nennt höchstens {sourceMinutes} Min. Den Garzustand früher prüfen.",
     "longStep": "Schritt {step} läuft {minutes} Min. am Stück. Den Garzustand nach der Hälfte der Zeit prüfen und den Schritt bei Bedarf früher beenden.",
@@ -188,6 +193,18 @@
       "polenta"
     ]
   },
+  "shapingExceptions": [
+    "^in die formen",
+    "^in den formen",
+    "^in formen",
+    "^die formen",
+    "^den formen",
+    "^beide formen",
+    "^formen füllen",
+    "^formen einfetten",
+    "^formen fetten"
+  ],
+  "massBaseExceptions": ["kaffeebohne", "kakaobohne", "vanillebohne", "bohnenkraut"],
   "shapingPhrases": [
     "^formen",
     "^geformt",

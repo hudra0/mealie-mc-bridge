@@ -317,31 +317,71 @@ const emptyBowl = (temperature: number): BowlState => ({
   massBase: false,
 });
 
-// What a clause says about the measuring cup: "in", "out", "guard" (out, with the basket on
-// the lid as a splash guard) or null when it does not change it. A clause that names the cup
-// takes the insert or remove verb nearest to the cup word, so "Kocheinsatz entnehmen und
-// Messbecher einsetzen" puts it in and "Remove the measuring beaker" takes it out.
-export function cupChange(text: TextRules, clause: string): "in" | "out" | "guard" | null {
-  if (text.splashGuard.test(clause)) return "guard";
-  const cup = text.measuringCup.accessory.exec(clause);
-  if (!cup) return null;
-  if (text.measuringCup.without.test(clause)) return "out";
-  let best: { state: "in" | "out"; distance: number } | null = null;
-  for (const [state, pattern] of [
-    ["in", text.measuringCup.insert],
-    ["out", text.measuringCup.remove],
+// What a step text does to the measuring cup and the splash guard, in text order. Each part
+// of a sentence (split at punctuation and at joining words such as "und") is one action:
+// - a part that names the splash guard puts it on ("guard", the cup is out then), or takes
+//   it off ("unguard") when it also has a remove verb or the word for "without";
+// - a part that names the cup takes it out ("out") with the word for "without", else takes
+//   the insert or remove verb nearest to the cup word;
+// - a negated part, a cup named as a measure ("ein Messbecher Wasser") and a part without a
+//   verb change nothing.
+// Apply the events in order: the last one wins.
+export type CupEvent = "in" | "out" | "guard" | "unguard";
+
+const has = (pattern: RegExp, text: string) => text.search(pattern) !== -1;
+
+function partEvent(text: TextRules, part: string): CupEvent | null {
+  const cup = text.measuringCup;
+  if (has(cup.negation, part)) return null;
+  if (has(text.splashGuard, part)) {
+    return has(cup.without, part) || has(cup.remove, part) ? "unguard" : "guard";
+  }
+  const mentions = [...part.matchAll(cup.accessory)].filter(
+    (mention) => !cup.asMeasure.test(part.slice(0, mention.index)),
+  );
+  if (mentions.length === 0) return null;
+  if (has(cup.without, part)) return "out";
+  let best: { event: "in" | "out"; distance: number } | null = null;
+  for (const [event, pattern] of [
+    ["in", cup.insert],
+    ["out", cup.remove],
   ] as const) {
-    for (const match of clause.matchAll(pattern)) {
-      // The gap between the two words, so the verb right next to the cup wins.
-      const distance = Math.max(
-        0,
-        match.index - (cup.index + cup[0].length),
-        cup.index - (match.index + match[0].length),
-      );
-      if (!best || distance < best.distance) best = { state, distance };
+    for (const verb of part.matchAll(pattern)) {
+      for (const mention of mentions) {
+        // The gap between the two words, so the verb right next to the cup wins.
+        const distance = Math.max(
+          0,
+          verb.index - (mention.index + mention[0].length),
+          mention.index - (verb.index + verb[0].length),
+        );
+        if (!best || distance < best.distance) best = { event, distance };
+      }
     }
   }
-  return best?.state ?? null;
+  return best?.event ?? null;
+}
+
+export function cupEvents(text: TextRules, source: string): CupEvent[] {
+  return source.split(text.measuringCup.parts).flatMap((part) => {
+    const event = part === undefined ? null : partEvent(text, part);
+    return event === null ? [] : [event];
+  });
+}
+
+// The cup state and the splash guard after a step text.
+export function applyCupText(
+  text: TextRules,
+  source: string,
+  state: Pick<BowlState, "measuringCup" | "splashGuard">,
+): Pick<BowlState, "measuringCup" | "splashGuard"> {
+  let { measuringCup, splashGuard } = state;
+  for (const event of cupEvents(text, source)) {
+    if (event === "in") [measuringCup, splashGuard] = ["in", false];
+    else if (event === "out") measuringCup = "out";
+    else if (event === "guard") [measuringCup, splashGuard] = ["out", true];
+    else splashGuard = false;
+  }
+  return { measuringCup, splashGuard };
 }
 
 // The temperature after adding grams at addedTemperature (room temperature, or
@@ -441,6 +481,8 @@ export function traceBowl(
     const added = text.hot.test(source) ? HOT_ADDITION_C : room;
     if (step.kind === "text") {
       if (text.emptying.test(source)) {
+        // Emptying the bowl takes the basket off the lid (the splash guard ends) but leaves the
+        // cup as it was: the next step that needs it in still has to say so.
         state = { ...emptyBowl(room), whisk: state.whisk, measuringCup: state.measuringCup };
         fromText.clear();
       } else if (text.cooling.test(source)) {
@@ -450,16 +492,7 @@ export function traceBowl(
         if (text.whisk.remove.test(source)) state.whisk = false;
         else if (text.whisk.fit.test(source)) state.whisk = true;
       }
-      for (const clause of clauses(source)) {
-        const change = cupChange(text, clause);
-        if (change === "guard") {
-          state.measuringCup = "out";
-          state.splashGuard = true;
-        } else if (change !== null) {
-          state.measuringCup = change;
-          if (change === "in") state.splashGuard = false;
-        }
-      }
+      Object.assign(state, applyCupText(text, source, state));
       if (text.adding.test(source)) {
         const outside = text.outsideBowl.test(source);
         const mentions = amountMentions(text, source);

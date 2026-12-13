@@ -2,6 +2,16 @@
 
 The project follows [semantic versioning](https://semver.org). A tag `vX.Y.Z` builds and publishes the image `ghcr.io/hudra0/mealie-mc-bridge` with the tags `X.Y.Z` and `X.Y`. Every push to `main` publishes `latest` and `sha-<commit>`. Until 1.0, a minor version may change settings or behaviour; such changes are listed here under "Changed" with what to do.
 
+## 0.5.1 (2026-12-13)
+
+### Security
+
+- Dependency updates close known advisories in three packages: nodemailer 10.6.6 (address parsing could turn display text into a recipient), fast-uri 3.1.9 and 4.2.4 (URI scheme spoofing and path normalization, used through ajv) and fastify 5.12.8 (header validation bypass with `propertyNames` schemas). The bridge uses neither `uri` formats nor `propertyNames` schemas, and mail addresses come from the administrator's own settings, so the exposure was small. `npm audit --omit=dev` reports no vulnerabilities.
+
+### Changed
+
+- 16 npm packages are updated to their latest minor or patch versions, among them the OpenAI and Anthropic SDKs, sharp and Tailwind. Playwright stays at 1.63.0 and better-sqlite3 at 12.9.0. Nothing to do for an existing setup.
+
 ## 0.5.0 (2026-12-13)
 
 ### What to do

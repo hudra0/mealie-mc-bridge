@@ -122,7 +122,8 @@
   "cookHints": {
     "openBoil": "Step {step} boils without the measuring beaker or a splash guard. If it boils over or splashes, insert the measuring beaker.",
     "sourceTime": "Step {step} runs {minutes} min; the original recipe gives at most {sourceMinutes} min. Check whether it is done earlier.",
-    "longStep": "Step {step} runs {minutes} min in one go. Check whether it is done halfway through and stop the step early if it is."
+    "longStep": "Step {step} runs {minutes} min in one go. Check whether it is done halfway through and stop the step early if it is.",
+    "weakBinding": "Step {step} stirs the firm mass only slowly. If it does not move, help with the spatula or mix the mass by hand in a bowl."
   },
   "measureWords": [
     "x$",
@@ -166,8 +167,32 @@
     ],
     "liquid": ["water", "stock", "broth", "milk", "wine", "juice"],
     "flour": ["flour"],
-    "water": ["water"]
+    "water": ["water"],
+    "binder": [
+      "breadcrumb",
+      "panko",
+      "flour",
+      "oat",
+      "semolina",
+      "starch",
+      "cornflour",
+      "couscous"
+    ],
+    "massBase": [
+      "lentil",
+      "potato",
+      "chickpea",
+      "bean",
+      "pea",
+      "mince",
+      "rice",
+      "quinoa",
+      "millet",
+      "bulgur",
+      "polenta"
+    ]
   },
+  "shapingPhrases": ["^shape", "^form into", "^form the", "^roll into", "wet hands", "damp hands"],
   "matching": {
     "stopwords": [
       "fresh",

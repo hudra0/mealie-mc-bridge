@@ -60,6 +60,10 @@ export interface TextRules {
   liquidWords: readonly string[];
   flourWords: readonly string[];
   waterWords: readonly string[];
+  binderWords: readonly string[];
+  massBaseWords: readonly string[];
+  // A text step that shapes a mass by hand.
+  shaping: RegExp;
   // Words of every pack: density key to words, liquids for cups, "plus more" markers.
   densityWords: Readonly<Record<string, readonly string[]>>;
   cupLiquidWords: readonly string[];
@@ -179,6 +183,9 @@ export function createTextRules(
     liquidWords: p.ingredientWords.liquid.map(stem),
     flourWords: p.ingredientWords.flour.map(stem),
     waterWords: p.ingredientWords.water.map(stem),
+    binderWords: p.ingredientWords.binder.map(stem),
+    massBaseWords: p.ingredientWords.massBase.map(stem),
+    shaping: phraseRegex(p.shapingPhrases),
     densityWords,
     cupLiquidWords: unique(
       all.flatMap((source) => source.units.liquidWords.map((w) => w.toLowerCase())),

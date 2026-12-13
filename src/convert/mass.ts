@@ -272,6 +272,10 @@ export interface BowlState {
   measuringCup: "in" | "out";
   // The cooking basket sits on the lid as a splash guard (the cup is out then).
   splashGuard: boolean;
+  // The last step that added a dry binder since the bowl was emptied, or null.
+  binderStep: number | null;
+  // The bowl holds food a shaped mass is made of (legumes, potatoes, grains, minced meat).
+  massBase: boolean;
 }
 
 export interface StepTrace {
@@ -309,6 +313,8 @@ const emptyBowl = (temperature: number): BowlState => ({
   whisk: false,
   measuringCup: "in",
   splashGuard: false,
+  binderStep: null,
+  massBase: false,
 });
 
 // What a clause says about the measuring cup: "in", "out", "guard" (out, with the basket on
@@ -413,7 +419,14 @@ export function traceBowl(
   let state: BowlState = emptyBowl(room);
   const traces: StepTrace[] = [];
 
+  let position = 0;
+  // What kind of food went in: a dry binder, or the base of a shaped mass.
+  const markKinds = (label: string) => {
+    if (hasAny(text, label, text.binderWords)) state.binderStep = position;
+    if (hasAny(text, label, text.massBaseWords)) state.massBase = true;
+  };
   const addContents = (grams: number, label: string, temperature = room) => {
+    markKinds(label);
     state.temperature = mixedTemperature(state.grams, state.temperature, grams, temperature);
     state.grams += grams;
     if (hasAny(text, label, text.flourWords)) state.flourGrams += grams;
@@ -421,7 +434,8 @@ export function traceBowl(
     if (hasAny(text, label, text.foamingWords)) state.foaming = true;
   };
 
-  recipe.servingSize.steps.forEach((step, position) => {
+  recipe.servingSize.steps.forEach((step, index) => {
+    position = index;
     const before = { ...state };
     const source = stepText(step);
     const added = text.hot.test(source) ? HOT_ADDITION_C : room;
@@ -462,6 +476,7 @@ export function traceBowl(
             ? gramsFor(text, stated.amount, stated.unit, entry.name, units)
             : itemGrams(knowledge, links, item, inputs);
           if (grams === null) {
+            markKinds(entry.name);
             state.unknown = true;
             if (hasAny(text, entry.name, text.liquidWords)) state.liquidUnknown = true;
             if (hasAny(text, entry.name, text.foamingWords)) state.foaming = true;

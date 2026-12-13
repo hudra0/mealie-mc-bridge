@@ -74,6 +74,16 @@ These sequences show the usual order in official recipes for the steps a source 
 - Grind sugar, grains, spices or ground nuts at speed 8-10 for 20 s (10-60 s) in a completely dry bowl. Crush ice or frozen fruit at speed 8 for 20 s (6-45 s).
 - Stir cold mixtures at speed 4 for 15-30 s (speed 4 is the mixing speed). Fold in so pieces stay whole with reverse at speed 1-3 for 20 s (10-45 s).
 
+## Shaped masses
+
+- A shaped mass of cooked legumes, grains, potatoes or vegetables (patties, falafel, burgers) is bound in one manual step after the binders go in: speed 5-6 for 10-20 s, speed 8 for a smooth mass. Then "{{phrase:pushDown}}", "{{phrase:nextStepIfNeeded}}" and an optional repeat with the same setting. Never bind it at speed 3 or lower: the blade barely moves a firm mass that slowly. When the source mashes the cooked food first, mash it in a step of its own at speed 4 for 15-30 s.
+- Cooked, fully cooled potatoes with flour or starch and egg (gnocchi, Schupfnudeln, croquettes): speed 4 for 30 s, push down, speed 6 for 5 s; or kneading_soft_dough for at least 45 s.
+- Raw minced meat or fish with egg and breadcrumbs (meatballs, patties, meatloaf): kneading_soft_dough for 60-90 s, reverse at speed 2-3 for 30-60 s, or speed 3-4 for 30-60 s.
+- Herbs, pieces and delicate ingredients go in after binding: speed 3, or reverse at speed 2-3, for 10-20 s, or by hand with the spatula. When the mass is so firm it would not move, they go into the binding step instead.
+- A mass heavier than mass_bind_max of the Timing section does not bind well in one run: bind it in two halves, or, preferably when the source itself mixes the mass by hand in a bowl, transfer the prepared food to a bowl and write the mixing by hand as an explicit text step. Mix by hand as well when pieces must stay whole (soaked bread cubes) or the base is riced potato.
+- Resting follows the source: keep a resting time the source gives, as a text step after the transfer. When the source has none and breadcrumbs, semolina, couscous or oats bind the mass, add no rest; write a reviewHint that official recipes let such a mass rest 10-15 minutes before shaping. Advice for a mass that is too wet or too dry (a little more of the source's binder, or a little water) may go into the transfer or shaping step.
+- Shaping follows the source (count or size of the pieces, wet hands) in a text step.
+
 ## Sautéing and roasting
 
 - Sauté onions, garlic or vegetables with the roasting program at 130 °C for 180-240 s, or at 120 °C for a lighter result, measuring cup out; it takes no speed. Official recipes do this in about three of four cases. Use manual mode at 100 °C (80-120 °C), speed 1, 300 s only when the food must stay pale or liquid is already in the bowl, with reverse when diced pieces must keep their shape.

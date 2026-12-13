@@ -250,7 +250,13 @@ export const packPhrasesSchema = z.looseObject({
     liquid: textList.min(1),
     flour: textList.min(1),
     water: textList.min(1),
+    // Dry binders of a shaped mass (breadcrumbs, oats, semolina, flour, starch, couscous)
+    // and the foods such a mass is made of (legumes, potatoes, grains, minced meat).
+    binder: textList.min(1),
+    massBase: textList.min(1),
   }),
+  // A text step that shapes a mass by hand ("mit feuchten Händen formen").
+  shapingPhrases: phraseList.min(1),
   matching: z.looseObject({
     stopwords: textList,
     // Endings stripped so singular and plural meet, tried in order.

@@ -120,7 +120,8 @@
   "cookHints": {
     "openBoil": "Schritt {step} kocht ohne Messbecher und ohne Spritzschutz. Kocht es über oder spritzt es, den Messbecher einsetzen.",
     "sourceTime": "Schritt {step} läuft {minutes} Min., das Originalrezept nennt höchstens {sourceMinutes} Min. Den Garzustand früher prüfen.",
-    "longStep": "Schritt {step} läuft {minutes} Min. am Stück. Den Garzustand nach der Hälfte der Zeit prüfen und den Schritt bei Bedarf früher beenden."
+    "longStep": "Schritt {step} läuft {minutes} Min. am Stück. Den Garzustand nach der Hälfte der Zeit prüfen und den Schritt bei Bedarf früher beenden.",
+    "weakBinding": "Schritt {step} rührt die feste Masse nur langsam. Bewegt sie sich nicht, mit dem Spatel nachhelfen oder die Masse in einer Schüssel von Hand mischen."
   },
   "measureWords": [
     "x$",
@@ -162,8 +163,41 @@
     ],
     "liquid": ["wasser", "brühe", "fond", "milch", "wein", "saft"],
     "flour": ["mehl"],
-    "water": ["wasser"]
+    "water": ["wasser"],
+    "binder": [
+      "brösel",
+      "paniermehl",
+      "mehl",
+      "haferflock",
+      "grieß",
+      "stärke",
+      "couscous",
+      "semmelwürfel"
+    ],
+    "massBase": [
+      "linse",
+      "kartoffel",
+      "kichererbse",
+      "bohne",
+      "erbse",
+      "hackfleisch",
+      "reis",
+      "quinoa",
+      "hirse",
+      "bulgur",
+      "polenta"
+    ]
   },
+  "shapingPhrases": [
+    "^formen",
+    "^geformt",
+    "^abstechen",
+    "feuchten händen",
+    "nassen händen",
+    "^zu kugeln",
+    "^zu bällchen",
+    "^zu talern"
+  ],
   "matching": {
     "stopwords": [
       "frisch",

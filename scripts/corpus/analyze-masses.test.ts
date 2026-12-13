@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   analyzeRecipe,
+  bindMassGrams,
   buildOutput,
   categorize,
   classifyMassType,
@@ -300,6 +301,30 @@ describe("analyzeRecipe", () => {
     expect(m?.primary).toBe("manual_forward");
     expect(m?.helpers).toEqual(expect.arrayContaining(["push_down", "wet_hands"]));
     expect(m?.outsideMix).toBe(false);
+  });
+
+  it("weighs the bowl at the binding step without drained cooking water", () => {
+    const { r, steps } = recipe("Linsentaler", [
+      scale("800 g Wasser in den Mixbehälter geben.", 800),
+      scale("300 g Linsen dazugeben.", 300),
+      manual(1, 1200, { temperature: 100 }),
+      text("Die Linsen durch ein Sieb abgießen und zurück in den Mixbehälter geben."),
+      scale("100 g Semmelbrösel dazugeben.", 100),
+      manual(6, 15),
+      text("Die Masse umfüllen und mit feuchten Händen 8 Taler formen."),
+    ]);
+    const [m] = analyzeRecipe(r, steps);
+    expect(m?.bindGrams).toBe(400);
+    expect(
+      bindMassGrams(
+        [
+          { stepIndex: 0, category: "liquid", grams: 500, leftBowl: true },
+          { stepIndex: 1, category: "veg", grams: 300 },
+          { stepIndex: 5, category: "dry_binder", grams: 50 },
+        ],
+        4,
+      ),
+    ).toBe(300);
   });
 
   it("records binders worked in by hand after the machine", () => {

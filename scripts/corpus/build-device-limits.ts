@@ -585,6 +585,41 @@ export function buildDeviceLimits(input: DeviceLimitsInput) {
         sources: ["corpus:analyze-cook-times"],
       },
       {
+        id: "mass_binding_weak_speed",
+        rule: "a cold forward manual step at this speed or lower, for at most mass_binding_weak_seconds, does not bind a firm shaped mass after its dry binders went in",
+        value: 3,
+        severity: "nudge",
+        sources: [
+          "corpus:analyze-masses",
+          "field report: a lentil mass did not move at speed 3 for 30 s",
+        ],
+        corpus:
+          "0 of 25 official cold masses of cooked starch, legumes or vegetables and 0 of 28 raw meat or fish masses start binding with such a step; 10 of 147 official masses do, all soft, creamy or doughs, and 5 more use it later to fold herbs into a mass already bound at speed 4 or more.",
+      },
+      {
+        id: "mass_binding_weak_seconds",
+        rule: "the longest step mass_binding_weak_speed applies to",
+        value: 30,
+        severity: "nudge",
+        sources: ["corpus:analyze-masses"],
+        corpus:
+          "Official binding of patties, falafel and burgers: speed 5-8 for 10-20 s; potato dough speed 4 for 30 s plus speed 6 for 5 s; the kneading program for 45-90 s.",
+      },
+      {
+        id: "mass_binding_bound_speed",
+        rule: "a manual or turbo step at this speed or more, or a kneading program, after the binders went in counts as binding the mass",
+        value: 4,
+        severity: "nudge",
+        sources: ["corpus:analyze-masses"],
+      },
+      {
+        id: "mass_binding_liquid_share",
+        rule: "mass_binding_weak_speed applies only while liquid is less than this share of the weighed bowl contents (otherwise it is a batter or a sauce)",
+        value: 0.3,
+        severity: "nudge",
+        sources: ["corpus:analyze-masses"],
+      },
+      {
         id: "measuring_cup_chop_speed",
         rule: "turbo, the puree program and cold manual steps at this speed or more run with the measuring cup in",
         value: 7,

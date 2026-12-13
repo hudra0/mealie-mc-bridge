@@ -25,6 +25,7 @@ import {
   sourceTimeRule,
   ingredientReferencedRule,
   machineStepDescriptionRule,
+  massBindingRule,
   measuringCupRule,
   parseListAmount,
   servingsRule,
@@ -442,6 +443,68 @@ describe("measuring_cup", () => {
     const result = run(measuringCupRule, steps, [], { knowledge: englishKnowledge });
     expect(result.nudges).toHaveLength(1);
     expect(result.errors).toHaveLength(1);
+  });
+});
+
+describe("mass_binding", () => {
+  const lentils = scale(900, "gegarte Linsen");
+  const crumbs = scale(120, "Semmelbrösel");
+  const shape = text("Mit feuchten Händen 16 Bratlinge formen.");
+
+  it("nudges a slow short stir of a firm mass after its binders, with a hint", () => {
+    const { nudges, errors } = run(massBindingRule, [lentils, crumbs, manual(0, 30, 3), shape]);
+    expect(errors).toEqual([]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.path).toBe("servingSize.steps[2]");
+    expect(nudges[0]?.message).toContain("speed 5-6 for 10-20 s");
+    expect(nudges[0]?.hint).toEqual({ key: "weakBinding", params: { step: 3 } });
+    // Without a shaping step the base alone is enough.
+    expect(run(massBindingRule, [lentils, crumbs, manual(0, 20, 2)]).nudges).toHaveLength(1);
+  });
+
+  it("accepts folding herbs into a mass bound at speed 4 or more", () => {
+    const herbs = scale(60, "Petersilie");
+    const steps = [lentils, crumbs, manual(0, 15, 6), herbs, manual(0, 20, 3), shape];
+    expect(run(massBindingRule, steps).nudges).toEqual([]);
+    const kneaded: RecipeStep = {
+      kind: "kneading_soft_dough",
+      title: "Kneten",
+      minutes: 1,
+      seconds: 0,
+    };
+    expect(
+      run(massBindingRule, [lentils, crumbs, kneaded, manual(0, 20, 3), shape]).nudges,
+    ).toEqual([]);
+  });
+
+  it("leaves batters, reverse folding, long steps, heated steps and masses without binder alone", () => {
+    const clean = { errors: [], warnings: [], nudges: [] };
+    expect(
+      run(massBindingRule, [lentils, crumbs, scale(600, "Milch"), manual(0, 30, 3), shape]),
+    ).toEqual(clean);
+    expect(
+      run(massBindingRule, [lentils, crumbs, manual(0, 30, 3, { rotation: "left" }), shape]),
+    ).toEqual(clean);
+    expect(run(massBindingRule, [lentils, crumbs, manual(0, 45, 3), shape])).toEqual(clean);
+    expect(run(massBindingRule, [lentils, crumbs, manual(90, 30, 2), shape])).toEqual(clean);
+    expect(run(massBindingRule, [lentils, manual(0, 30, 3), shape])).toEqual(clean);
+    expect(run(massBindingRule, [scale(300, "Zucker"), crumbs, manual(0, 30, 3)])).toEqual(clean);
+  });
+
+  it("forgets the binder when the bowl is emptied", () => {
+    const steps = [lentils, crumbs, text("Die Masse umfüllen."), lentils, manual(0, 30, 3), shape];
+    expect(run(massBindingRule, steps).nudges).toEqual([]);
+  });
+
+  it("reads English step texts", () => {
+    const steps = [
+      scale(900, "cooked lentils", "into the blender jug"),
+      scale(120, "breadcrumbs", "into the blender jug"),
+      manual(0, 30, 3),
+      text("Shape 16 patties with wet hands."),
+    ];
+    const result = run(massBindingRule, steps, [], { knowledge: englishKnowledge });
+    expect(result.nudges).toHaveLength(1);
   });
 });
 
@@ -1206,6 +1269,7 @@ describe("checkSanity", () => {
       "turbo_limits",
       "whisk",
       "measuring_cup",
+      "mass_binding",
       "flour_max_per_knead",
       "steaming_liquid_min",
       "text_before_machine_step",

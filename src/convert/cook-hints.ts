@@ -10,6 +10,7 @@ export const COOK_HINT_PARAMS = {
   openBoil: ["step"],
   sourceTime: ["step", "minutes", "sourceMinutes"],
   longStep: ["step", "minutes"],
+  weakBinding: ["step"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CookHintKey = keyof typeof COOK_HINT_PARAMS;

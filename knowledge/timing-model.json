@@ -478,6 +478,14 @@
       "source": "SmartRecipe prompt (about 1000-1200 g); not measured in the corpus"
     },
     {
+      "id": "mass_bind_max",
+      "maxGrams": 1250,
+      "appliesTo": "a firm shaped mass (cooked legumes, grains, potatoes or vegetables, or raw minced meat or fish) when the blade binds it; above it, bind in two halves or by hand in a bowl",
+      "severity": "warning",
+      "source": "corpus:analyze-masses",
+      "corpus": "Bowl mass at the binding step of 48 official shaped masses of cooked starch, legumes, vegetables or raw meat bound in the machine: median 671 g, p90 1254 g, max 2098 g (a lower bound: additions without a weight count 0)."
+    },
+    {
       "id": "scale_step_max",
       "maxGrams": 2500,
       "appliesTo": "one scale step",

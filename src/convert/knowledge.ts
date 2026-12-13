@@ -291,6 +291,10 @@ export const REQUIRED_RULES = [
   "long_step_temperature",
   "long_step_seconds",
   "long_step_source_minutes",
+  "mass_binding_weak_speed",
+  "mass_binding_weak_seconds",
+  "mass_binding_bound_speed",
+  "mass_binding_liquid_share",
 ] as const;
 export type RequiredRule = (typeof REQUIRED_RULES)[number];
 export const REQUIRED_TECHNIQUES = [...ALWAYS_SELECTED, "sear_roast"] as const;

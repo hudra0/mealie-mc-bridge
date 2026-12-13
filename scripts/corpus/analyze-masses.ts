@@ -330,6 +330,8 @@ export interface Addition {
   stepIndex: number;
   category: Category;
   grams: number | null;
+  /** Cooking liquid that left the bowl again: drained, or under a basket or steamer. */
+  leftBowl?: boolean;
 }
 
 const pieceGrams: Partial<Record<Category, number>> = {
@@ -779,9 +781,22 @@ export interface MassRecord {
   helpers: Helper[];
   outsideMix: boolean;
   firmness: FirmnessEstimate;
+  /** Estimated grams in the bowl when the first combining step runs (bindMassGrams). */
+  bindGrams: number;
   base: MassBase;
   cook: CookInfo;
   categories: Partial<Record<Category, number>>;
+}
+
+/**
+ * Grams in the bowl at the binding step: the weighed additions of the bowl segment before
+ * that step, without cooking liquid that left the bowl again. Additions without a weight
+ * count 0, so this is a lower bound.
+ */
+export function bindMassGrams(additions: readonly Addition[], bindStepIndex: number): number {
+  return additions
+    .filter((a) => a.stepIndex < bindStepIndex && !a.leftBowl)
+    .reduce((sum, a) => sum + (a.grams ?? 0), 0);
 }
 
 function settingOf(step: NormalizedStep): MassStep {
@@ -909,14 +924,21 @@ export function analyzeRecipe(
     for (let i = segStart; i < lastMachine; i++) {
       const s = steps[i];
       if (!s || !isWorkStep(s) || !isHot(s) || (s.timeSeconds ?? 0) < 300) continue;
-      const drained = drainPattern.test(
-        steps
-          .slice(i + 1, i + 4)
-          .map((x) => lower(x.text))
-          .join(" | "),
-      );
+      const after = steps
+        .slice(i + 1, i + 4)
+        .map((x) => lower(x.text))
+        .join(" | ");
+      const before = steps
+        .slice(Math.max(segStart, i - 6), i)
+        .map((x) => lower(x.text))
+        .join(" | ");
+      const drained = drainPattern.test(after);
+      // Water under the cooking basket or the steamer stays behind when the food comes out.
+      const underFood =
+        steamerPattern.test(before) || basketPattern.test(before) || basketPattern.test(after);
       for (const a of additions) {
         if (a.stepIndex >= s.stepIndex) continue;
+        if (a.category === "liquid" && (drained || underFood)) a.leftBowl = true;
         if (a.category === "liquid") a.category = drained ? "spice" : "cooked_starch";
         else if (a.category === "dry_grain" || a.category === "raw_legume")
           a.category = "cooked_starch";
@@ -981,6 +1003,10 @@ export function analyzeRecipe(
       helpers: detectHelpers(tailText),
       outsideMix,
       firmness: estimateFirmness(additions),
+      bindGrams: bindMassGrams(
+        additions,
+        combine[0]?.stepIndex ?? steps[shapeIdx]?.stepIndex ?? Number.POSITIVE_INFINITY,
+      ),
       base: massBase(additions, classifyMassType(recipe.title, segmentText, shapeText)),
       cook: detectCooking(steps, lastMachine, segmentText),
       categories: cats,
@@ -1371,6 +1397,24 @@ export function buildOutput(
     byBase[src] = t;
   }
 
+  // Grams in the bowl at the binding step of masses bound in the machine, for a size limit
+  // of shaped masses (cooked starch, legumes, vegetables, and raw meat or fish).
+  const machineBound = (m: MassRecord) => !m.bindersByHand && m.primary !== "by_hand";
+  const bindMass: Record<string, Record<string, Quantiles>> = {};
+  for (const src of sources) {
+    const grams = (bases: readonly string[]) =>
+      quantiles(
+        bySource(src)
+          .filter((m) => bases.includes(m.base) && machineBound(m) && m.bindGrams > 0)
+          .map((m) => m.bindGrams),
+      );
+    bindMass[src] = {
+      starch_veg: grams(["starch_veg"]),
+      protein: grams(["protein"]),
+      starch_veg_and_protein: grams(["starch_veg", "protein"]),
+    };
+  }
+
   const byFirmness: Record<string, Record<string, GroupStats>> = {};
   for (const src of sources) {
     const t: Record<string, GroupStats> = {};
@@ -1603,6 +1647,7 @@ export function buildOutput(
     massTable,
     byFirmness,
     byBase,
+    bindMass,
     combineSettings,
     weakStirCases,
     cooking: { method: cookTable, steamOff },
@@ -1688,6 +1733,23 @@ ${massRows(out.byBase.official ?? {})}
 
 ${head}
 ${massRows(out.byBase.member ?? {})}
+
+## Bowl mass at the binding step
+
+Weighed additions of the bowl segment before the first combining step, without cooking
+liquid that was drained or stayed under the basket or steamer; masses bound in the
+machine only. A lower bound: additions without a weight count 0.
+
+| Source | Base | n | p50 | p75 | p90 | max |
+|---|---|---|---|---|---|---|
+${Object.entries(out.bindMass)
+  .flatMap(([src, bases]) =>
+    Object.entries(bases).map(
+      ([base, x]) =>
+        `| ${src} | ${base} | ${x.n} | ${x.p50 ?? "–"} | ${x.p75 ?? "–"} | ${x.p90 ?? "–"} | ${x.max ?? "–"} |`,
+    ),
+  )
+  .join("\n")}
 
 ## By firmness
 

@@ -123,6 +123,7 @@ describe("locale packs", () => {
         p.measuringCupPhrases.remove,
         p.measuringCupPhrases.without,
         p.splashGuardPhrases,
+        p.shapingPhrases,
         p.measureWords,
         p.moreAllowedWords,
       ];

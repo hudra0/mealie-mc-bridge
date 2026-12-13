@@ -412,6 +412,49 @@ export const measuringCupRule: SanityRule = {
   },
 };
 
+// Whether a step works a mass hard enough to bind it: a manual or turbo step from the given
+// speed, or a kneading program.
+function binds(step: RecipeStep, speed: number): boolean {
+  if (step.kind === "turbo" || step.kind.startsWith("kneading")) return true;
+  return step.kind === "customized" && step.speed >= speed;
+}
+
+export const massBindingRule: SanityRule = {
+  id: "mass_binding",
+  description:
+    "A cold forward manual step at mass_binding_weak_speed or lower for at most mass_binding_weak_seconds does not bind a firm shaped mass: reported when a dry binder went in since the bowl was emptied with no binding step since, the mass is shaped later or made of legumes, potatoes, grains or minced meat, and liquid is under mass_binding_liquid_share of the weighed contents (device-limits.json). Folding herbs into a mass already bound is fine. Nudge with a hint for the cook.",
+  check({ knowledge, traces }) {
+    const weakSpeed = ruleValue(knowledge, "mass_binding_weak_speed");
+    const weakSeconds = ruleValue(knowledge, "mass_binding_weak_seconds");
+    const boundSpeed = ruleValue(knowledge, "mass_binding_bound_speed");
+    const liquidShare = ruleValue(knowledge, "mass_binding_liquid_share");
+    const text = knowledge.text;
+    const findings: Finding[] = [];
+    for (const { step, before, index } of traces) {
+      if (step.kind !== "customized" || step.temperature !== 0 || step.rotation !== "right")
+        continue;
+      if (step.speed > weakSpeed || seconds(step) > weakSeconds) continue;
+      const binderStep = before.binderStep;
+      if (binderStep === null || before.grams <= 0) continue;
+      const between = traces.slice(binderStep + 1, index);
+      if (between.some((trace) => binds(trace.step, boundSpeed))) continue;
+      if (before.liquidGrams >= liquidShare * before.grams) continue;
+      const shapedLater = traces
+        .slice(index + 1)
+        .some((trace) => trace.step.kind === "text" && text.shaping.test(trace.text));
+      if (!shapedLater && !before.massBase) continue;
+      findings.push(
+        nudge(
+          stepPath(index),
+          `${stepLabel(index, step)} mixes a firm mass at speed ${step.speed} for ${seconds(step)} s after its binders went in; the blade barely moves such a mass. Bind it at speed 5-6 for 10-20 s (speed 8 for a smooth mass), then push down with the spatula and add an optional repeat; potato dough at speed 4 for 30 s plus speed 6 for 5 s; minced meat with kneading_soft_dough. Above mass_bind_max of the Timing section bind it in two halves, or by hand in a bowl when the source mixes it by hand (${ruleEvidence(knowledge, "mass_binding_weak_speed")})`,
+          { key: "weakBinding", params: { step: index + 1 } },
+        ),
+      );
+    }
+    return findings;
+  },
+};
+
 export const flourRule: SanityRule = {
   id: "flour_max_per_knead",
   description: "At most 1000 g flour in the bowl for a kneading step (timing-model.json).",
@@ -1132,6 +1175,7 @@ export const SANITY_RULES: readonly SanityRule[] = [
   turboRule,
   whiskRule,
   measuringCupRule,
+  massBindingRule,
   flourRule,
   steamingWaterRule,
   textBeforeMachineStepRule,

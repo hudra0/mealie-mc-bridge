@@ -2,6 +2,21 @@
 
 The project follows [semantic versioning](https://semver.org). A tag `vX.Y.Z` builds and publishes the image `ghcr.io/hudra0/mealie-mc-bridge` with the tags `X.Y.Z` and `X.Y`. Every push to `main` publishes `latest` and `sha-<commit>`. Until 1.0, a minor version may change settings or behaviour; such changes are listed here under "Changed" with what to do.
 
+## Unreleased
+
+### Changed
+
+- The measuring cup stays in when the recipe cooks in liquid, however long. It comes out for the roasting program, sautéing in fat, adding through the lid and whipping while watching, and together with the basket on the lid as a splash guard only when liquid should boil off (reducing, jam, chutney, risotto). Before, it came out for every step at 100 °C or more, and a long simmer could boil over. A new check rejects chopping, turbo or puréeing with the cup out and nudges roasting with the cup in and a long open boil of 300 g of liquid or more without a splash guard.
+- A cooking time the source states is programmed as it is, the lower end of a range, instead of having the heat-up time added on top; a doneness check with an optional extension step follows. Cooking liquid is always weighed. The prompt carries a table of official cook times and liquid ratios (`knowledge/cook-times.json`). The heat-up check keeps only its error below half the physical heat-up time.
+- The converter keeps the method of the source recipe: it adds only the steps the machine needs (cup, scale, spatula, transfers, piece sizes, batch splits, the doneness check) and no sautéing, toasting, resting or chilling the source does not have.
+- Firm shaped masses (patties, falafel, potato dough, meatballs) are bound at a speed that moves them, with the spatula and an optional repeat, and by hand in a bowl or in two halves above 1250 g.
+
+### Added
+
+- Program steps report `sourceMinutes`, the longest time the source states for what they do. Two new checks compare it with the programmed time (more than 5 minutes over) and flag a single step over 40 minutes at 90 °C or more. Stored results of earlier jobs load as before.
+- When the recipe keeps a cooking-practice choice a check questioned (open boil, time above the source, a very long step, weak binding of a firm mass), a hint for the cook in the recipe's language joins the review hints in the Mealie timeline entry and the job page.
+- `npm run corpus:analyze` also runs the measuring-cup, cook-time and firm-mass analyzers, each also available on its own (`corpus:analyze-measuring-cup`, `corpus:analyze-cook-times`, `corpus:analyze-masses`).
+
 ## 0.4.1 (2026-10-16)
 
 ### Added

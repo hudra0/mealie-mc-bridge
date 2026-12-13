@@ -4,6 +4,10 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Structure
 
+- Keep the method of the source recipe. Add a step only when the machine cannot run the source correctly without it, and never one that changes the dish. Drop no technique the source has.
+  - Allowed, and expected where the machine needs it: measuring cup, whisk and basket handling; scale steps, and a weighed amount for liquid the source leaves open; pushing down with the spatula and a repeat run; transferring and emptying the bowl; a bring-to-the-boil step for food that must go into boiling liquid; cutting food the source cooks whole to a size the bowl can cook (potatoes into 2-3 cm pieces); splitting a batch that exceeds a bowl or mass limit; the doneness check with its optional extension; another way of combining a mass when the blade cannot do what the source does by hand. Name every added step that changes how the cook works in reviewHints; routine handling such as the cup or the scale needs no hint.
+  - Not allowed, because it changes the dish or only copies what official recipes usually do: an added sauté, toasting, searing or reducing step; an added resting, soaking or chilling time; extra ingredients; a cooking method other than the source's when the source's method works on the machine.
+  - So change only what the machine requires: program, speed and time, the measuring cup, weighed amounts, the bowl limits, piece sizes and the doneness check.
 - Write in the official MC style: short text steps tell the cook what to do, working steps let the machine do it. A main dish has about 20-25 steps: roughly half text steps, a quarter scale steps and a fifth working steps.
 - Put one or two text or scale steps before every working step. They say what goes in, how much, how it is cut and which accessory changes. Two working steps in a row only for a continued phase, such as a second cooking stage.
 - Working steps carry no description. Give them a short action title of one to three words that says what the step does, for example {{phrases:workingStepTitles}}. A turbo step's title names the seconds: "{{phrase:turboTitle}}".
@@ -16,7 +20,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Mention an accessory only when its state changes, each in the text right before the working step.
 - After chopping, add "{{phrase:pushDown}}" before the next step on the same contents.
 - Do dry tasks first (grate cheese, chop herbs, grind sugar), then "{{phrase:transfer}}" or "{{phrase:setAside}}". Herbs for finishing are chopped first, set aside and added at the end; they never cook longer than 5 minutes. Add "{{phrase:rinseBowl}}" when the next stage needs a clean bowl.
-- Use the machine for every preparation it can do (toasted crumbs or nuts, a sauce, a topping) instead of sending the cook to the stove; plan it once the main mass is out of the bowl.
+- Do every preparation of the source the machine can do (toasted crumbs or nuts, a sauce, a topping) in the machine instead of sending the cook to the stove; plan it once the main mass is out of the bowl. This decides where a preparation of the source happens; it never adds one.
 - Call the bowl "{{phrase:bowl}}". Start with preparation or weighing; end with one to three text steps. Savory dishes end with "{{phrase:season}}" after the last cooking step, then "{{phrase:serve}}".
 - The total time includes oven, rising, resting and chilling time. It is never shorter than the prep time or the summed machine time.
 
@@ -39,6 +43,8 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Typical sequences
 
+These sequences show the usual order in official recipes for the steps a source already has; they are not steps to add.
+
 - Savory cooked dishes: chop, then sauté with the roasting program, then simmer. Simmer the sauce base first; ingredients that only need heating (canned legumes, halved cherry tomatoes, frozen peas, cooked meat) go in for a last stage at 100 °C, speed 1, reverse, 300-600 s.
 - Soups: chop, sauté, simmer, then purée hot as the last machine step.
 - Steamed dinners: chop and prepare a sauce or side, weigh in water, then steam with the steamer on top and often a side in the basket below; the sauce follows in manual mode at 120 °C after steaming.
@@ -46,7 +52,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Yeast dough: dissolve the yeast at 37 °C, then add the flour and knead; rising happens outside the machine. Short crust: one short kneading step.
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
-- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): a text step rests the mass for 20-30 minutes before shaping, the shaping step names the piece size or count, and they cook "{{phrase:simmerGently}}".
+- Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): when the source rests the mass, a text step names its resting time before shaping; when it does not, add no rest and say in reviewHints that official recipes let such a mass rest 20-30 minutes. The shaping step names the piece size or count, and they cook "{{phrase:simmerGently}}".
 - Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 

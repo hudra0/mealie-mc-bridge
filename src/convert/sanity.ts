@@ -19,6 +19,7 @@ import type { NormalizedIngredient } from "../ingredients/index.js";
 import type { DeviceLimits } from "../recipe/limits.js";
 import type { RecipeInput, RecipeStep } from "../recipe/schema.js";
 import type { ValidationIssue } from "../recipe/validate.js";
+import type { CookHint } from "./cook-hints.js";
 import {
   massLimit,
   phrase,
@@ -50,16 +51,23 @@ import type { ConversionRequest } from "./types.js";
 
 export { parseListAmount } from "./mass.js";
 
+// A nudge, with the hint for the cook when the recipe keeps the choice it questions.
+export interface SanityNudge extends ValidationIssue {
+  hint?: CookHint;
+}
+
 export interface SanityResult {
   errors: ValidationIssue[];
   warnings: string[];
-  nudges: ValidationIssue[];
+  nudges: SanityNudge[];
 }
 
 export interface Finding {
   severity: "error" | "warning" | "nudge";
   path: string;
   message: string;
+  // Nudges only: what the cook reads when the recipe keeps the choice (cook-hints.ts).
+  hint?: CookHint;
 }
 
 export type SanityRequest = Pick<
@@ -87,7 +95,12 @@ const stepLabel = (index: number, step: RecipeStep) => `step ${index + 1} (${ste
 const seconds = (step: RecipeStep) =>
   "minutes" in step ? step.minutes * 60 + step.seconds : step.kind === "turbo" ? step.seconds : 0;
 const error = (path: string, message: string): Finding => ({ severity: "error", path, message });
-const nudge = (path: string, message: string): Finding => ({ severity: "nudge", path, message });
+const nudge = (path: string, message: string, hint?: CookHint): Finding => ({
+  severity: "nudge",
+  path,
+  message,
+  ...(hint ? { hint } : {}),
+});
 const warning = (path: string, message: string): Finding => ({
   severity: "warning",
   path,
@@ -321,6 +334,7 @@ export const measuringCupRule: SanityRule = {
           nudge(
             stepPath(index),
             `${label} cooks about ${Math.round(before.liquidGrams)} g of liquid at ${step.temperature} °C for ${Math.round(seconds(step) / 60)} min with the measuring cup out and no splash guard, so it can boil over and splash; keep the cup in for cooking in liquid ("${cupIn}" before the step). Only when liquid should boil off, keep it out and add "${guard}" (${ruleEvidence(knowledge, "measuring_cup_open_boil_temperature")})`,
+            { key: "openBoil", params: { step: index + 1 } },
           ),
         );
       }
@@ -1078,13 +1092,17 @@ export function checkSanity(
   };
   const errors: ValidationIssue[] = [];
   const warnings: string[] = [];
-  const nudges: ValidationIssue[] = [];
+  const nudges: SanityNudge[] = [];
   for (const rule of rules) {
     for (const finding of rule.check(ctx)) {
       if (finding.severity === "error") {
         errors.push({ path: finding.path, message: finding.message });
       } else if (finding.severity === "nudge") {
-        nudges.push({ path: finding.path, message: finding.message });
+        nudges.push({
+          path: finding.path,
+          message: finding.message,
+          ...(finding.hint ? { hint: finding.hint } : {}),
+        });
       } else {
         const text = finding.message.charAt(0).toUpperCase() + finding.message.slice(1);
         if (!warnings.includes(text)) warnings.push(text);

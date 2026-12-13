@@ -118,6 +118,9 @@
     ]
   },
   "splashGuardPhrases": ["splash guard"],
+  "cookHints": {
+    "openBoil": "Step {step} boils without the measuring beaker or a splash guard. If it boils over or splashes, insert the measuring beaker."
+  },
   "measureWords": [
     "x$",
     "cm",

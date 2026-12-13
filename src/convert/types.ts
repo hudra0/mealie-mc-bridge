@@ -69,8 +69,9 @@ export interface ConversionResult {
   // Plausibility warnings of the accepted recipe, in English, uncapped: for the bridge's
   // own report (log, Mealie note), not for the recipe.
   warnings: string[];
-  // The model's review hints as the recipe carries them: in the output language, within the
-  // recipe's limits on count and length.
+  // The model's review hints as the recipe carries them, plus the hints for the cook of
+  // nudges the recipe kept (cook-hints.ts): in the output language, within the recipe's
+  // limits on count and length.
   reviewHints: string[];
   provider: string;
   model: string;

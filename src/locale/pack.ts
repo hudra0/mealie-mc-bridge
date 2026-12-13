@@ -237,6 +237,9 @@ export const packPhrasesSchema = z.looseObject({
   }),
   // The cooking basket set on the lid as a splash guard, which also means the cup is out.
   splashGuardPhrases: phraseList.min(1),
+  // Hints for the cook by key (src/convert/cook-hints.ts), with {name} placeholders. The
+  // converter adds one to the review hints when the recipe keeps a choice a check questioned.
+  cookHints: z.record(z.string(), text).default({}),
   // A number followed by one of these is a size, a time or a setting, not an amount.
   measureWords: phraseList,
   // "plus mehr", "plus more": the source allows more than its amount. Read on the source

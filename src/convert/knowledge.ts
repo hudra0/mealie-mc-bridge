@@ -23,6 +23,7 @@ import {
   type PackUnits,
 } from "../locale/pack.js";
 import { fillPlaceholders } from "../locale/placeholders.js";
+import { missingCookHints } from "./cook-hints.js";
 import { DEFAULT_KNOWLEDGE_DIR } from "./settings.js";
 import { createTextRules, type TextRules } from "./text.js";
 import type { ConversionRequest } from "./types.js";
@@ -403,6 +404,12 @@ export function buildKnowledge(
     if (pack.phrases.standardPhrases[id] === undefined) {
       throw new KnowledgeError(`${pack.locale}: the standard phrase ${id} is missing`);
     }
+  }
+  const hints = missingCookHints(pack);
+  if (hints.length > 0) {
+    throw new KnowledgeError(
+      `${pack.locale}: phrases.json has no cook hint for ${hints.join(", ")}`,
+    );
   }
 
   const all = [...new Set([pack, ...packs])];

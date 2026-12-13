@@ -190,6 +190,11 @@ describe("loadKnowledge", () => {
       },
     };
     expect(() => build(base, withoutPhrase)).toThrow("the standard phrase whiskOut is missing");
+    const withoutHint: LocalePack = {
+      ...dePack,
+      phrases: { ...dePack.phrases, cookHints: {} },
+    };
+    expect(() => build(base, withoutHint)).toThrow("phrases.json has no cook hint for openBoil");
   });
 
   it("rejects technique wording for a technique techniques.json does not have", async () => {

@@ -157,6 +157,23 @@ describe("createConverter", () => {
     expect(result.warnings).toEqual([expect.stringMatching(/^The title repeats /) as string]);
   });
 
+  it("adds the cook hint of a nudge the model keeps to the review hints", async () => {
+    const open = soupWith((_, step) => {
+      step(2).description = "Mit dem Spatel nach unten schieben und den Messbecher entfernen.";
+    });
+    const { generator, calls } = fakeGenerator([open, open]);
+    const result = await converter(generator).convert(request);
+    expect(result.attempts).toBe(2);
+    const sent = calls[1]?.feedback?.errors ?? [];
+    expect(sent.map((issue) => issue.path)).toEqual(["servingSize.steps[7]"]);
+    expect(sent[0]).not.toHaveProperty("hint");
+    expect(result.warnings).toEqual([expect.stringContaining("measuring cup out") as string]);
+    expect(result.reviewHints).toEqual([
+      "Croûtons nach Belieben, Menge nicht angegeben.",
+      "Schritt 8 kocht ohne Messbecher und ohne Spritzschutz. Kocht es über oder spritzt es, den Messbecher einsetzen.",
+    ]);
+  });
+
   it("never reports a nudge as an error of a failed conversion", async () => {
     const both = soupWith((_, step) => {
       step(0).title = "Zwiebel schälen und halbieren, Knoblauch schälen";

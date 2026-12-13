@@ -109,6 +109,13 @@
     "fit": ["einsetzen", "aufsetzen", "einstecken", "anbringen"],
     "remove": ["entfernen", "abnehmen", "herausnehmen", "entnehmen"]
   },
+  "measuringCupPhrases": {
+    "accessory": ["messbecher"],
+    "insert": ["einsetzen", "eingesetzt", "aufsetzen", "einstecken", "zurücksetzen"],
+    "remove": ["entfernen", "abnehmen", "herausnehmen", "entnehmen", "weglassen"],
+    "without": ["ohne messbecher", "ohne den messbecher", "ohne eingesetzten messbecher"]
+  },
+  "splashGuardPhrases": ["spritzschutz"],
   "measureWords": [
     "x$",
     "cm",

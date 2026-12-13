@@ -227,6 +227,16 @@ export const packPhrasesSchema = z.looseObject({
     fit: phraseList,
     remove: phraseList,
   }),
+  // The measuring cup in the lid opening: the word for it, the verbs that put it in or take
+  // it out, and phrases that run a step without it ("ohne Messbecher").
+  measuringCupPhrases: z.looseObject({
+    accessory: phraseList.min(1),
+    insert: phraseList.min(1),
+    remove: phraseList.min(1),
+    without: phraseList,
+  }),
+  // The cooking basket set on the lid as a splash guard, which also means the cup is out.
+  splashGuardPhrases: phraseList.min(1),
   // A number followed by one of these is a size, a time or a setting, not an amount.
   measureWords: phraseList,
   // "plus mehr", "plus more": the source allows more than its amount. Read on the source

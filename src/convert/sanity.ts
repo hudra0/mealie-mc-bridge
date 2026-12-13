@@ -22,6 +22,7 @@ import type { ValidationIssue } from "../recipe/validate.js";
 import {
   massLimit,
   phrase,
+  ruleEvidence,
   ruleValue,
   techniqueById,
   type Knowledge,
@@ -264,6 +265,62 @@ export const whiskRule: SanityRule = {
           error(
             stepPath(index),
             `${stepLabel(index, step)} uses turbo while the butterfly whisk is fitted; remove the whisk in a text step first`,
+          ),
+        );
+      }
+    }
+    return findings;
+  },
+};
+
+// Steps that cut or purée hard enough to throw food out of the lid opening: turbo, the
+// puree program, and cold manual steps from the chopping speed of device-limits.json.
+function cutsHard(step: RecipeStep, chopSpeed: number): boolean {
+  if (step.kind === "turbo" || step.kind === "puree") return true;
+  return step.kind === "customized" && step.temperature === 0 && step.speed >= chopSpeed;
+}
+
+export const measuringCupRule: SanityRule = {
+  id: "measuring_cup",
+  description:
+    "The measuring cup is in for turbo, the puree program and cold manual steps from the chopping speed (error), out for the roasting program (nudge), and in, or out only with the basket on the lid as splash guard, for long manual steps that boil a lot of liquid (nudge). Thresholds: device-limits.json measuring_cup_*.",
+  check({ knowledge, traces }) {
+    const chopSpeed = ruleValue(knowledge, "measuring_cup_chop_speed");
+    const boilTemperature = ruleValue(knowledge, "measuring_cup_open_boil_temperature");
+    const boilSeconds = ruleValue(knowledge, "measuring_cup_open_boil_seconds");
+    const boilLiquid = ruleValue(knowledge, "measuring_cup_open_boil_liquid");
+    const cupIn = phrase(knowledge, "measuringCupIn");
+    const cupOut = phrase(knowledge, "measuringCupOut");
+    const guard = phrase(knowledge, "basketSplashGuard");
+    const findings: Finding[] = [];
+    for (const { step, before, index } of traces) {
+      const label = stepLabel(index, step);
+      if (cutsHard(step, chopSpeed) && before.measuringCup === "out") {
+        findings.push(
+          error(
+            stepPath(index),
+            `${label} chops or purées while the measuring cup is out, so food can fly out of the lid opening; add the text step "${cupIn}" before it (${ruleEvidence(knowledge, "measuring_cup_chop_speed")})`,
+          ),
+        );
+      } else if (step.kind === "roasting" && before.measuringCup === "in") {
+        findings.push(
+          nudge(
+            stepPath(index),
+            `${label} roasts with the measuring cup in; add the text step "${cupOut}" before it so the steam escapes (${ruleEvidence(knowledge, "measuring_cup_roasting")})`,
+          ),
+        );
+      } else if (
+        step.kind === "customized" &&
+        step.temperature >= boilTemperature &&
+        seconds(step) >= boilSeconds &&
+        before.liquidGrams >= boilLiquid &&
+        before.measuringCup === "out" &&
+        !before.splashGuard
+      ) {
+        findings.push(
+          nudge(
+            stepPath(index),
+            `${label} cooks about ${Math.round(before.liquidGrams)} g of liquid at ${step.temperature} °C for ${Math.round(seconds(step) / 60)} min with the measuring cup out and no splash guard, so it can boil over and splash; keep the cup in for cooking in liquid ("${cupIn}" before the step). Only when liquid should boil off, keep it out and add "${guard}" (${ruleEvidence(knowledge, "measuring_cup_open_boil_temperature")})`,
           ),
         );
       }
@@ -989,6 +1046,7 @@ export const SANITY_RULES: readonly SanityRule[] = [
   bowlMaxFoamingRule,
   turboRule,
   whiskRule,
+  measuringCupRule,
   flourRule,
   steamingWaterRule,
   textBeforeMachineStepRule,

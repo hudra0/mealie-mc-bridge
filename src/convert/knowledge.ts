@@ -166,6 +166,7 @@ const recommendedFileSchema = z.looseObject({
       rule: z.string(),
       value: z.number().optional(),
       severity: z.string().optional(),
+      corpus: z.string().optional(),
     }),
   ),
 });
@@ -242,11 +243,21 @@ export const REQUIRED_RULES = [
   "speed_max_whisk",
   "turbo_content_temperature",
   "text_step_title",
+  "measuring_cup_chop_speed",
+  "measuring_cup_open_boil_temperature",
+  "measuring_cup_open_boil_seconds",
+  "measuring_cup_open_boil_liquid",
 ] as const;
 export type RequiredRule = (typeof REQUIRED_RULES)[number];
 export const REQUIRED_TECHNIQUES = [...ALWAYS_SELECTED, "sear_roast"] as const;
 // Standard phrases the checks quote in their messages.
-export const REQUIRED_PHRASES = ["whiskOut", "rinseBowl"] as const;
+export const REQUIRED_PHRASES = [
+  "whiskOut",
+  "rinseBowl",
+  "measuringCupIn",
+  "measuringCupOut",
+  "basketSplashGuard",
+] as const;
 
 async function readText(dir: string, file: string): Promise<string> {
   const path = join(dir, file);
@@ -481,6 +492,11 @@ export function ruleValue(knowledge: Knowledge, id: RequiredRule): number {
   const value = knowledge.recommended.rules.find((rule) => rule.id === id)?.value;
   if (value === undefined) throw new KnowledgeError(`rule ${id} is missing`);
   return value;
+}
+
+// The corpus evidence of a recommended-limit rule, for messages; empty when it has none.
+export function ruleEvidence(knowledge: Knowledge, id: string): string {
+  return knowledge.recommended.rules.find((rule) => rule.id === id)?.corpus ?? "";
 }
 
 // A standard phrase of the output language the loader guaranteed to exist.

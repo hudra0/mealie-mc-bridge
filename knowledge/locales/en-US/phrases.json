@@ -106,6 +106,18 @@
     "fit": ["^insert", "^attach", "^fit"],
     "remove": ["^remove", "^take out", "^detach"]
   },
+  "measuringCupPhrases": {
+    "accessory": ["measuring beaker", "measuring cup"],
+    "insert": ["^insert", "^put back", "^put in", "^replace", "^fit"],
+    "remove": ["^remove", "^take out", "^take off", "^lift out"],
+    "without": [
+      "without the measuring beaker",
+      "without measuring beaker",
+      "without the measuring cup",
+      "without measuring cup"
+    ]
+  },
+  "splashGuardPhrases": ["splash guard"],
   "measureWords": [
     "x$",
     "cm",

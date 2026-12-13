@@ -23,6 +23,7 @@ import {
   ingredientMappingRule,
   ingredientReferencedRule,
   machineStepDescriptionRule,
+  measuringCupRule,
   parseListAmount,
   servingsRule,
   textStepTitleRule,
@@ -289,6 +290,85 @@ describe("whisk", () => {
     ];
     expect(run(whiskRule, removed).errors).toEqual([]);
     expect(run(whiskRule, [text("Rühraufsatz einsetzen."), turbo]).errors).toHaveLength(1);
+  });
+});
+
+describe("measuring_cup", () => {
+  const out = text("Den Messbecher aus dem Deckel entfernen.");
+  const back = text("Den Messbecher in den Deckel einsetzen.");
+  const guard = text("Kocheinsatz als Spritzschutz auf den Deckel setzen.");
+  const roast: RecipeStep = {
+    kind: "roasting",
+    title: "Andünsten",
+    temperature: 120,
+    minutes: 3,
+    seconds: 0,
+  };
+  const water = scale(1200, "Wasser");
+
+  it("rejects chopping, turbo and puréeing with the cup out until it goes back in", () => {
+    const { errors } = run(measuringCupRule, [
+      out,
+      roast,
+      manual(0, 6, 6),
+      manual(0, 10, 7),
+      turbo,
+      { kind: "puree", title: "Pürieren", minutes: 1, seconds: 0 },
+      back,
+      manual(0, 10, 8),
+    ]);
+    expect(errors.map((issue) => issue.path)).toEqual([
+      "servingSize.steps[3]",
+      "servingSize.steps[4]",
+      "servingSize.steps[5]",
+    ]);
+    expect(errors[0]?.message).toContain("Den Messbecher in den Deckel einsetzen.");
+    expect(errors[0]?.message).toContain("862 of 863");
+  });
+
+  it("nudges roasting with the cup in", () => {
+    const { nudges, errors } = run(measuringCupRule, [scale(20, "Öl"), roast]);
+    expect(errors).toEqual([]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.message).toContain("Den Messbecher aus dem Deckel entfernen.");
+    expect(run(measuringCupRule, [out, roast]).nudges).toEqual([]);
+  });
+
+  it("nudges a long open boil with a lot of liquid and no splash guard", () => {
+    const long = manual(100, 1500, 1, { rotation: "left" });
+    const { nudges } = run(measuringCupRule, [water, out, long]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.path).toBe("servingSize.steps[2]");
+    expect(nudges[0]?.message).toContain("1200 g");
+    expect(nudges[0]?.message).toContain("Kocheinsatz als Spritzschutz auf den Deckel setzen");
+  });
+
+  it("accepts the cup in, the splash guard, short or cool steps and little liquid", () => {
+    const long = manual(100, 1500, 1);
+    const clean = { errors: [], warnings: [], nudges: [] };
+    expect(run(measuringCupRule, [water, long])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, guard, long])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, manual(100, 540, 1)])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, manual(90, 1500, 1)])).toEqual(clean);
+    expect(run(measuringCupRule, [scale(250, "Wasser"), out, long])).toEqual(clean);
+    expect(run(measuringCupRule, [water, out, back, long])).toEqual(clean);
+  });
+
+  it("skips the boil check when the liquid has no known weight", () => {
+    const steps = [text("Wasser dazugeben."), out, manual(100, 1500, 1)];
+    expect(run(measuringCupRule, steps).nudges).toEqual([]);
+  });
+
+  it("reads English step texts", () => {
+    const steps = [
+      scale(1200, "water", "into the blender jug"),
+      text("Remove the measuring beaker from the lid."),
+      manual(100, 1500, 1),
+      manual(0, 5, 8),
+    ];
+    const result = run(measuringCupRule, steps, [], { knowledge: englishKnowledge });
+    expect(result.nudges).toHaveLength(1);
+    expect(result.errors).toHaveLength(1);
   });
 });
 
@@ -1050,6 +1130,7 @@ describe("checkSanity", () => {
       "bowl_max_foaming",
       "turbo_limits",
       "whisk",
+      "measuring_cup",
       "flour_max_per_knead",
       "steaming_liquid_min",
       "text_before_machine_step",

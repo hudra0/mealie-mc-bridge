@@ -16,6 +16,16 @@ export interface WhiskRules {
   remove: RegExp;
 }
 
+// The words for the measuring cup: an expression for the cup itself, the verbs that put it
+// in or take it out (global, so every occurrence can be found), and phrases that run a step
+// without it.
+export interface MeasuringCupRules {
+  accessory: RegExp;
+  insert: RegExp;
+  remove: RegExp;
+  without: RegExp;
+}
+
 export interface TextRules {
   locale: string;
   // Lower-case words of a text, regional names replaced by the Monsieur Cuisine name.
@@ -35,6 +45,8 @@ export interface TextRules {
   outsideBowl: RegExp;
   hot: RegExp;
   whisk: WhiskRules;
+  measuringCup: MeasuringCupRules;
+  splashGuard: RegExp;
   // Matches at the start of the words after a number that make it a size, time or setting.
   measureWord: RegExp;
   // The unit words of step texts, longest first, lower case.
@@ -55,6 +67,7 @@ export interface TextRules {
 }
 
 const unique = <T>(items: Iterable<T>) => [...new Set(items)];
+const globalRegex = (pattern: RegExp) => new RegExp(pattern.source, `${pattern.flags}g`);
 
 function spellingsOf(entry: UnitVocabularyEntry): string[] {
   return unique([entry.singular, entry.plural, ...entry.aliases].map((form) => form.toLowerCase()));
@@ -148,6 +161,13 @@ export function createTextRules(
       fit: phraseRegex(p.whiskPhrases.fit),
       remove: phraseRegex(p.whiskPhrases.remove),
     },
+    measuringCup: {
+      accessory: phraseRegex(p.measuringCupPhrases.accessory),
+      insert: globalRegex(phraseRegex(p.measuringCupPhrases.insert)),
+      remove: globalRegex(phraseRegex(p.measuringCupPhrases.remove)),
+      without: phraseRegex(p.measuringCupPhrases.without),
+    },
+    splashGuard: phraseRegex(p.splashGuardPhrases),
     measureWord: phraseRegex(p.measureWords, { anchored: true }),
     unitWords,
     unitCode: (spelling) => {

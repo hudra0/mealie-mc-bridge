@@ -89,7 +89,7 @@ Full entries for the techniques this recipe probably needs:
 - Program: customized; temperature 0 °C; time 6 s (5-10); speed 6 (max 8); measuring cup in
 - Alternative: turbo. Turbo for 2 s (1-5 s) is an equal choice before sautéing: official recipes chop onion or garlic with turbo in about a third of cases (98 of 290 chops before the first heated step). Turbo needs contents at room temperature, no whisk and at most 2500 g in the bowl.
 - Text step before: peel and halve the onions (peeling is named in 35 % of the text before official chopping steps, halving in 20 %); garlic cloves go in whole.
-- Measuring cup in the lid (state at cold manual steps: inserted 724, removed 237).
+- Measuring cup in the lid (official cold actions that state the cup: 2683 of 2790 keep it in).
 - Text step after the step: "Use the spatula to scrape down the inside of the blender jug." when the next step works on the same contents (75.7 % of these phrases follow cold chopping, 18.6 % turbo).
 - Usually followed by fat in a scale step and the sauté or roasting step.
 
@@ -100,7 +100,7 @@ Full entries for the techniques this recipe probably needs:
 - Program: customized; temperature 0 °C; time 6 s (4-10); speed 6 (max 7); measuring cup in
 - Text step before: peel and cut into pieces (pieces are named in 18 %, quartering in 14 % of the text before official chopping steps).
 - Speed 5 chops coarse, 6-8 fine; for a finer result run a second short step instead of a longer one.
-- Measuring cup in the lid (state at cold manual steps: inserted 724, removed 237).
+- Measuring cup in the lid (official cold actions that state the cup: 2683 of 2790 keep it in).
 - Text step after the step: "Use the spatula to scrape down the inside of the blender jug." when the next step works on the same contents (75.7 % of these phrases follow cold chopping, 18.6 % turbo).
 
 ### turbo_pulse: Turbo pulse for coarse chopping
@@ -147,7 +147,7 @@ Full entries for the techniques this recipe probably needs:
 - Program: puree; temperature 0 °C; time 35 s (30-90); measuring cup in
 - Temperature: no heating
 - Alternative: customized, 20 s (6-90), speed 6 (max 9)
-- Measuring cup in before puréeing hot contents (at ramp steps the cup was inserted 30 times, never removed).
+- Measuring cup in before puréeing hot contents (official ramp purées: 52 of 52 with the cup in).
 - Never start hot contents at a high speed. Without the puree program, use manual steps at 0 °C with rising speed, starting at speed 4 or lower, for example 10 s each at speed 4, 6 and 8 (official ramps run 4>5>6>7>8 at about 10 s per phase).
 - Purée is the last machine step of a soup (63 % of ramp steps sit in the last third of the recipe).
 - Note: Official recipes purée hot soup with the ramp mode (35 of 52 official steps); member recipes use the puree program. The member editor offers the puree program but not ramp on MC3.0; the server stores ramp from a member account, but whether the device plays it is untested.
@@ -168,7 +168,7 @@ Full entries for the techniques this recipe probably needs:
 - Alternative: customized, 100 °C (80-120), 300 s (120-900), speed 1 (max 2). Manual mode when the food must stay pale or liquid is already in the bowl; reverse when diced vegetables must keep their shape (52.6 % of official manual sauté steps).
 - Official recipes sauté chopped onion with the roasting program in about three of four cases (213 of 290 first heated steps after chopping onion or garlic); the roasting program stirs on its own and takes no speed.
 - Text step before: add the fat (oil is named in 37 %) and push the chopped onions down with the spatula (the spatula is named in 50 % of the text before official sauté steps).
-- Measuring cup out so the steam escapes (state at manual steps of 105-130 °C: removed 148, inserted 67).
+- Measuring cup out: official recipes take it out for the roasting program (370 of 372 actions that state the cup); manual sautéing with little liquid is mixed (62 out, 89 in), so prefer the program.
 - Spices bloom at the end of this step; deglaze afterwards with liquid in a scale step.
 
 ### sear_roast: Sear or brown with the roasting program
@@ -177,7 +177,7 @@ Full entries for the techniques this recipe probably needs:
 - Ingredients: vegetables, meat, onion_garlic
 - Program: roasting; temperature 130 °C (110-130); time 240 s (120-420); measuring cup out
 - Alternative: customized, 100 °C (80-100), 480 s (120-1200), speed 1 (max 2)
-- Measuring cup out before roasting (state at roasting steps: removed 493, inserted 15).
+- Measuring cup out before roasting (370 of 372 official roasting actions that state the cup).
 - Text step before: add the fat (oil is named in 47 %) and push down with the spatula (52 %).
 - Roasting time does not scale with mass (fit 225 + 0.125 * grams, R² 0.09); 130 °C for 240 s is the median, 420 s the top setting.
 - Followed by deglazing and simmering at 100 °C with reverse (66 transitions from roasting to a reverse simmer).
@@ -187,8 +187,9 @@ Full entries for the techniques this recipe probably needs:
 
 - English wording: simmer, cook, boil gently, stew, boil
 - Ingredients: vegetables, liquid, meat, dairy
-- Program: customized; temperature 100 °C (70-110); time 420 s (120-1200); speed 1 (max 3); reverse: true when pieces must stay whole (vegetable chunks, meat, legumes); false for liquids that are puréed afterwards; measuring cup either
+- Program: customized; temperature 100 °C (70-110); time 420 s (120-1200); speed 1 (max 3); reverse: true when pieces must stay whole (vegetable chunks, meat, legumes); false for liquids that are puréed afterwards; measuring cup in
 - Text step before: the liquid goes in by a scale step (stock, water); name what cooks.
+- Measuring cup in, however long it cooks (official manual actions at 95-100 °C for 5 min or more that state the cup: 262 in, 88 out, 45 out with the basket as splash guard); take it out only when liquid should boil off, see reduce_open.
 - The first heated step after filling must at least cover the heat-up time (official headroom: time/tMin median 2.30, p10 0.87).
 - Long simmering is often split into two steps at the same temperature: 600 s then 300 s at 100 °C (296 transitions).
 
@@ -248,9 +249,14 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Standard phrases
 
-- "Den Messbecher aus dem Deckel entfernen." before roasting or cooking at 100 °C or more, so steam escapes. "Den Messbecher in den Deckel einsetzen." before cold chopping, mixing, turbo or puréeing, and again after roasting. Each is its own text step.
+- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+  - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
+  - "Den Messbecher aus dem Deckel entfernen." before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning, and for whipping with the whisk while watching.
+  - "Den Messbecher aus dem Deckel entfernen." together with "Kocheinsatz als Spritzschutz auf den Deckel setzen" only when liquid should boil off: reducing, jam, chutney, risotto.
+  - With the steamer attachment on the bowl, say nothing about the cup. With the cooking basket inside the bowl, the cup stays in.
+  - After a step with the cup out, write "Den Messbecher in den Deckel einsetzen." before the next step that needs it in.
 - "Rühraufsatz einsetzen" and "Rühraufsatz entfernen": around whipping and gentle stirring, each in its own text step.
-- "Kocheinsatz einsetzen", "in den Kocheinsatz geben", "Kocheinsatz entnehmen": cooking food in the basket. "Kocheinsatz als Spritzschutz auf den Deckel setzen": only before reducing, jam or hard boiling, never for a normal simmer.
+- "Kocheinsatz einsetzen", "in den Kocheinsatz geben", "Kocheinsatz entnehmen": cooking food in the basket. "Kocheinsatz als Spritzschutz auf den Deckel setzen": only together with the measuring cup out, when liquid should boil off (reducing, jam, chutney, risotto); never for a normal simmer, where the cup stays in.
 - "im Dampfgaraufsatz verteilen", then "Dampfgaraufsatz aufsetzen" right before steaming; "Dampfgaraufsatz abnehmen" after it.
 - "durch die Deckelöffnung": adding liquid or butter while the blade runs. Oil for an emulsion goes onto the lid instead (see Dough).
 - "in den Mixbehälter geben" and "dazugeben": the standard adding verbs.
@@ -267,7 +273,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
 - Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): a text step rests the mass for 20-30 minutes before shaping, the shaping step names the piece size or count, and they cook "in leicht siedendem Wasser".
-- Jam: chop the fruit, heat it, then cook hard with the basket on the lid as splash guard. Drinks: crush ice or blend.
+- Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 
 ## Amounts and units
@@ -298,15 +304,15 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Simmering, sauces and soups
 
-- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s); the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
+- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s), measuring cup in; the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
 - Every heated step on cold contents must cover the heat-up time of the Timing section. That includes the step after cold liquid was added to sautéed food: a litre of stock cools the bowl down again.
-- Reduce or cook hard with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
+- Reduce or boil down with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
 - Thicken (roux, béchamel, starch) at 100 °C (95-120 °C), speed 1-3, 240 s (120-720 s): starch needs at least 95 °C for at least 120 s. Add thickeners in the last 2-3 minutes or stir them into cold liquid first.
 - Heat milk and cream at 100 °C, speed 1-3, as official recipes do; keep foaming contents below the foaming limit. Egg-yolk mixtures (custard, sabayon, egg liqueur) at 70-80 °C, speed 3, 480 s (300-720 s); 70 °C when alcohol is in the bowl. Milk rice and pudding at 80-100 °C, speed 2-3, 480 s (240-1800 s); milk rice in reverse.
 - Stir Schmand, sour cream or crème fraîche into a hot soup or sauce at the end without heat: speed 3 for 15-20 s, reverse when there are pieces. When it must heat again, at most 90 °C, speed 2-3, 120-180 s.
-- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Pasta time is the package time plus about 2 minutes.
+- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Risotto cooks with the measuring cup out and the basket on the lid as splash guard; one-pot pasta with the cup in. Pasta time is the package time plus about 2 minutes.
 - Jam at 100 °C (95-120), speed 2, 600 s (180-1500 s), measuring cup out, basket on the lid, at most 2500 g in the bowl.
-- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2.
+- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2, measuring cup in.
 - Simmer, poach and cook pasta or rice at 100 °C, and set egg mixtures in a bowl in the basket at 100 °C. Settings of 105-130 °C with liquid in the bowl are for jam, reducing and steaming in manual mode while a sauce cooks below (120 °C): the contents stay at the boiling point and boil harder.
 
 ## Dough
@@ -411,9 +417,14 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Standard phrases
 
-- "Remove the measuring beaker from the lid." before roasting or cooking at 100 °C or more, so steam escapes. "Insert the measuring beaker into the lid." before cold chopping, mixing, turbo or puréeing, and again after roasting. Each is its own text step.
+- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+  - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
+  - "Remove the measuring beaker from the lid." before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning, and for whipping with the whisk while watching.
+  - "Remove the measuring beaker from the lid." together with "Put the cooking pot on the lid as a splash guard." only when liquid should boil off: reducing, jam, chutney, risotto.
+  - With the steamer attachment on the bowl, say nothing about the cup. With the cooking basket inside the bowl, the cup stays in.
+  - After a step with the cup out, write "Insert the measuring beaker into the lid." before the next step that needs it in.
 - "Insert the mixer attachment into the blender jug." and "Remove the mixer attachment.": around whipping and gentle stirring, each in its own text step.
-- "Insert the cooking pot into the blender jug.", "put into the cooking pot", "Remove the cooking pot.": cooking food in the basket. "Put the cooking pot on the lid as a splash guard.": only before reducing, jam or hard boiling, never for a normal simmer.
+- "Insert the cooking pot into the blender jug.", "put into the cooking pot", "Remove the cooking pot.": cooking food in the basket. "Put the cooking pot on the lid as a splash guard.": only together with the measuring cup out, when liquid should boil off (reducing, jam, chutney, risotto); never for a normal simmer, where the cup stays in.
 - "spread out in the steamer basket", then "Attach the steamer basket to the blender jug." right before steaming; "Remove the steamer basket." after it.
 - "through the opening in the lid": adding liquid or butter while the blade runs. Oil for an emulsion goes onto the lid instead (see Dough).
 - "put into the blender jug" and "add": the standard adding verbs.
@@ -430,7 +441,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
 - Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): a text step rests the mass for 20-30 minutes before shaping, the shaping step names the piece size or count, and they cook "in gently simmering water".
-- Jam: chop the fruit, heat it, then cook hard with the basket on the lid as splash guard. Drinks: crush ice or blend.
+- Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 
 ## Amounts and units
@@ -461,15 +472,15 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Simmering, sauces and soups
 
-- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s); the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
+- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s), measuring cup in; the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
 - Every heated step on cold contents must cover the heat-up time of the Timing section. That includes the step after cold liquid was added to sautéed food: a litre of stock cools the bowl down again.
-- Reduce or cook hard with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
+- Reduce or boil down with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
 - Thicken (roux, béchamel, starch) at 100 °C (95-120 °C), speed 1-3, 240 s (120-720 s): starch needs at least 95 °C for at least 120 s. Add thickeners in the last 2-3 minutes or stir them into cold liquid first.
 - Heat milk and cream at 100 °C, speed 1-3, as official recipes do; keep foaming contents below the foaming limit. Egg-yolk mixtures (custard, sabayon, egg liqueur) at 70-80 °C, speed 3, 480 s (300-720 s); 70 °C when alcohol is in the bowl. Milk rice and pudding at 80-100 °C, speed 2-3, 480 s (240-1800 s); milk rice in reverse.
 - Stir Schmand, sour cream or crème fraîche into a hot soup or sauce at the end without heat: speed 3 for 15-20 s, reverse when there are pieces. When it must heat again, at most 90 °C, speed 2-3, 120-180 s.
-- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Pasta time is the package time plus about 2 minutes.
+- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Risotto cooks with the measuring cup out and the basket on the lid as splash guard; one-pot pasta with the cup in. Pasta time is the package time plus about 2 minutes.
 - Jam at 100 °C (95-120), speed 2, 600 s (180-1500 s), measuring cup out, basket on the lid, at most 2500 g in the bowl.
-- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2.
+- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2, measuring cup in.
 - Simmer, poach and cook pasta or rice at 100 °C, and set egg mixtures in a bowl in the basket at 100 °C. Settings of 105-130 °C with liquid in the bowl are for jam, reducing and steaming in manual mode while a sauce cooks below (120 °C): the contents stay at the boiling point and boil harder.
 
 ## Dough

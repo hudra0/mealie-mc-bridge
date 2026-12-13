@@ -13,6 +13,7 @@ import {
   HOT_ADDITION_C,
   amountMentions,
   clauses,
+  cupChange,
   densityOf,
   entryGrams,
   gramsFor,
@@ -443,6 +444,55 @@ describe("traceBowl", () => {
     );
     expect(traces.map((step) => step.after.whisk)).toEqual([true, true, false, false]);
     expect(traces.map((step) => step.after.temperature)).toEqual([20, 90, 20, 100]);
+  });
+
+  it("follows the measuring cup and the splash guard", () => {
+    const traces = trace(
+      [
+        scale(20, "Öl"),
+        text("Den Messbecher aus dem Deckel entfernen."),
+        { kind: "roasting", title: "Andünsten", temperature: 120, minutes: 3, seconds: 0 },
+        text("Den Messbecher in den Deckel einsetzen."),
+        text("Messbecher entfernen und den Kocheinsatz als Spritzschutz auf den Deckel setzen."),
+        text("Zwiebel umfüllen."),
+        text("Kocheinsatz entnehmen und den Messbecher einsetzen."),
+        text("Ohne Messbecher 2 Minuten weiterrühren."),
+      ],
+      [],
+    );
+    expect(traces.map((step) => step.after.measuringCup)).toEqual([
+      "in",
+      "out",
+      "out",
+      "in",
+      "out",
+      "out",
+      "in",
+      "out",
+    ]);
+    expect(traces.map((step) => step.after.splashGuard)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("reads the measuring cup in English step texts", () => {
+    const e = english.text;
+    expect(cupChange(e, "Remove the measuring beaker from the lid")).toBe("out");
+    expect(cupChange(e, "Insert the measuring beaker into the lid")).toBe("in");
+    expect(cupChange(e, "Put the cooking pot on the lid as a splash guard")).toBe("guard");
+    expect(cupChange(e, "Cook without the measuring beaker")).toBe("out");
+    expect(cupChange(e, "Pour the oil onto the lid so it runs along the measuring beaker")).toBe(
+      null,
+    );
+    expect(cupChange(t, "Rühraufsatz einsetzen und den Messbecher entfernen")).toBe("out");
+    expect(cupChange(t, "Zwiebel schälen")).toBe(null);
   });
 
   it("lowers the temperature to the mixing temperature when cold contents go in", () => {

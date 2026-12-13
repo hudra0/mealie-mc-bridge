@@ -268,6 +268,10 @@ export interface BowlState {
   // the mixing temperature (known grams only).
   temperature: number;
   whisk: boolean;
+  // The measuring cup in the lid opening: in unless a text step took it out.
+  measuringCup: "in" | "out";
+  // The cooking basket sits on the lid as a splash guard (the cup is out then).
+  splashGuard: boolean;
 }
 
 export interface StepTrace {
@@ -303,7 +307,36 @@ const emptyBowl = (temperature: number): BowlState => ({
   foaming: false,
   temperature,
   whisk: false,
+  measuringCup: "in",
+  splashGuard: false,
 });
+
+// What a clause says about the measuring cup: "in", "out", "guard" (out, with the basket on
+// the lid as a splash guard) or null when it does not change it. A clause that names the cup
+// takes the insert or remove verb nearest to the cup word, so "Kocheinsatz entnehmen und
+// Messbecher einsetzen" puts it in and "Remove the measuring beaker" takes it out.
+export function cupChange(text: TextRules, clause: string): "in" | "out" | "guard" | null {
+  if (text.splashGuard.test(clause)) return "guard";
+  const cup = text.measuringCup.accessory.exec(clause);
+  if (!cup) return null;
+  if (text.measuringCup.without.test(clause)) return "out";
+  let best: { state: "in" | "out"; distance: number } | null = null;
+  for (const [state, pattern] of [
+    ["in", text.measuringCup.insert],
+    ["out", text.measuringCup.remove],
+  ] as const) {
+    for (const match of clause.matchAll(pattern)) {
+      // The gap between the two words, so the verb right next to the cup wins.
+      const distance = Math.max(
+        0,
+        match.index - (cup.index + cup[0].length),
+        cup.index - (match.index + match[0].length),
+      );
+      if (!best || distance < best.distance) best = { state, distance };
+    }
+  }
+  return best?.state ?? null;
+}
 
 // The temperature after adding grams at addedTemperature (room temperature, or
 // HOT_ADDITION_C for a hot addition) to the contents.
@@ -394,7 +427,7 @@ export function traceBowl(
     const added = text.hot.test(source) ? HOT_ADDITION_C : room;
     if (step.kind === "text") {
       if (text.emptying.test(source)) {
-        state = { ...emptyBowl(room), whisk: state.whisk };
+        state = { ...emptyBowl(room), whisk: state.whisk, measuringCup: state.measuringCup };
         fromText.clear();
       } else if (text.cooling.test(source)) {
         state.temperature = room;
@@ -402,6 +435,16 @@ export function traceBowl(
       if (text.whisk.accessory.test(source)) {
         if (text.whisk.remove.test(source)) state.whisk = false;
         else if (text.whisk.fit.test(source)) state.whisk = true;
+      }
+      for (const clause of clauses(source)) {
+        const change = cupChange(text, clause);
+        if (change === "guard") {
+          state.measuringCup = "out";
+          state.splashGuard = true;
+        } else if (change !== null) {
+          state.measuringCup = change;
+          if (change === "in") state.splashGuard = false;
+        }
       }
       if (text.adding.test(source)) {
         const outside = text.outsideBowl.test(source);

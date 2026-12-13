@@ -118,6 +118,11 @@ describe("locale packs", () => {
         p.whiskPhrases.accessory,
         p.whiskPhrases.fit,
         p.whiskPhrases.remove,
+        p.measuringCupPhrases.accessory,
+        p.measuringCupPhrases.insert,
+        p.measuringCupPhrases.remove,
+        p.measuringCupPhrases.without,
+        p.splashGuardPhrases,
         p.measureWords,
         p.moreAllowedWords,
       ];

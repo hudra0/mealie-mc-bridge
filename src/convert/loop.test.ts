@@ -224,12 +224,24 @@ describe("createConverter", () => {
       step(5).minutes = 1;
     });
     const roastLow = soupWith((recipe) => {
+      // The roasting program runs with the measuring cup out.
+      recipe.servingSize.steps[2] = {
+        kind: "text",
+        title: "Nach unten schieben",
+        description: "Mit dem Spatel nach unten schieben und den Messbecher entfernen.",
+      };
       recipe.servingSize.steps[4] = {
         kind: "roasting",
         title: "Anbraten",
         temperature: 100,
         minutes: 3,
         seconds: 0,
+      };
+      recipe.servingSize.steps[5] = {
+        kind: "text",
+        title: "Kürbis und Linsen zugeben",
+        description:
+          "Kürbis in Stücke schneiden und mit den Linsen in den Mixbehälter geben. Den Messbecher einsetzen.",
       };
     });
     const { generator, calls } = fakeGenerator([tooShort, roastLow]);

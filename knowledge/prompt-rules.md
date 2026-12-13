@@ -22,9 +22,14 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Standard phrases
 
-- "{{phrase:measuringCupOut}}" before roasting or cooking at 100 °C or more, so steam escapes. "{{phrase:measuringCupIn}}" before cold chopping, mixing, turbo or puréeing, and again after roasting. Each is its own text step.
+- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+  - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
+  - "{{phrase:measuringCupOut}}" before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning, and for whipping with the whisk while watching.
+  - "{{phrase:measuringCupOut}}" together with "{{phrase:basketSplashGuard}}" only when liquid should boil off: reducing, jam, chutney, risotto.
+  - With the steamer attachment on the bowl, say nothing about the cup. With the cooking basket inside the bowl, the cup stays in.
+  - After a step with the cup out, write "{{phrase:measuringCupIn}}" before the next step that needs it in.
 - "{{phrase:whiskIn}}" and "{{phrase:whiskOut}}": around whipping and gentle stirring, each in its own text step.
-- "{{phrase:basketIn}}", "{{phrase:intoBasket}}", "{{phrase:basketOut}}": cooking food in the basket. "{{phrase:basketSplashGuard}}": only before reducing, jam or hard boiling, never for a normal simmer.
+- "{{phrase:basketIn}}", "{{phrase:intoBasket}}", "{{phrase:basketOut}}": cooking food in the basket. "{{phrase:basketSplashGuard}}": only together with the measuring cup out, when liquid should boil off (reducing, jam, chutney, risotto); never for a normal simmer, where the cup stays in.
 - "{{phrase:steamerSpread}}", then "{{phrase:steamerOn}}" right before steaming; "{{phrase:steamerOff}}" after it.
 - "{{phrase:throughLid}}": adding liquid or butter while the blade runs. Oil for an emulsion goes onto the lid instead (see Dough).
 - "{{phrase:intoBowl}}" and "{{phrase:add}}": the standard adding verbs.
@@ -41,7 +46,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - Cake batter: chop or grind, stir, then mix the batter at speed 4. Whip egg whites first in a clean, dry bowl with the whisk.
 - Creams and desserts: stir, cook the egg-yolk base at 70-80 °C, then whip. Sauces and dips: chop, then stir; emulsions add a long speed-4 step while the oil runs in from the lid.
 - Dumplings and masses bound with breadcrumbs, semolina or flour (Knödel, Nockerl): a text step rests the mass for 20-30 minutes before shaping, the shaping step names the piece size or count, and they cook "{{phrase:simmerGently}}".
-- Jam: chop the fruit, heat it, then cook hard with the basket on the lid as splash guard. Drinks: crush ice or blend.
+- Jam: chop the fruit, heat it, then cook hard with the measuring cup out and the basket on the lid as splash guard. Drinks: crush ice or blend.
 - Repeated identical steps are normal: chopping or stirring in stages, and cooking split into two stages at the same temperature (for example 600 s, then 300 s at 100 °C) when ingredients go in between.
 
 ## Amounts and units
@@ -72,15 +77,15 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Simmering, sauces and soups
 
-- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s); the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
+- Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s), measuring cup in; the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
 - Every heated step on cold contents must cover the heat-up time of the Timing section. That includes the step after cold liquid was added to sautéed food: a litre of stock cools the bowl down again.
-- Reduce or cook hard with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
+- Reduce or boil down with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
 - Thicken (roux, béchamel, starch) at 100 °C (95-120 °C), speed 1-3, 240 s (120-720 s): starch needs at least 95 °C for at least 120 s. Add thickeners in the last 2-3 minutes or stir them into cold liquid first.
 - Heat milk and cream at 100 °C, speed 1-3, as official recipes do; keep foaming contents below the foaming limit. Egg-yolk mixtures (custard, sabayon, egg liqueur) at 70-80 °C, speed 3, 480 s (300-720 s); 70 °C when alcohol is in the bowl. Milk rice and pudding at 80-100 °C, speed 2-3, 480 s (240-1800 s); milk rice in reverse.
 - Stir Schmand, sour cream or crème fraîche into a hot soup or sauce at the end without heat: speed 3 for 15-20 s, reverse when there are pieces. When it must heat again, at most 90 °C, speed 2-3, 120-180 s.
-- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Pasta time is the package time plus about 2 minutes.
+- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Risotto cooks with the measuring cup out and the basket on the lid as splash guard; one-pot pasta with the cup in. Pasta time is the package time plus about 2 minutes.
 - Jam at 100 °C (95-120), speed 2, 600 s (180-1500 s), measuring cup out, basket on the lid, at most 2500 g in the bowl.
-- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2.
+- Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2, measuring cup in.
 - Simmer, poach and cook pasta or rice at 100 °C, and set egg mixtures in a bowl in the basket at 100 °C. Settings of 105-130 °C with liquid in the bowl are for jam, reducing and steaming in manual mode while a sauce cooks below (120 °C): the contents stay at the boiling point and boil harder.
 
 ## Dough

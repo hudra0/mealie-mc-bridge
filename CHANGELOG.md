@@ -4,16 +4,21 @@ The project follows [semantic versioning](https://semver.org). A tag `vX.Y.Z` bu
 
 ## Unreleased
 
+### What to do
+
+- **A custom `KNOWLEDGE_DIR`** must be updated from the repository's `knowledge/` folder: this version reads the new file `cook-times.json`, new rule ids in `device-limits.json` (`measuring_cup_*`, `source_time_*`, `long_step_*`, `mass_binding_*`), the mass limit `mass_bind_max` in `timing-model.json`, and new phrases and word groups in each locale pack's `phrases.json` (`measuringCupInTitle`, `nextStepIfNeeded`, `measuringCupPhrases`, `splashGuardPhrases`, `shapingPhrases`, `shapingExceptions`, `massBaseExceptions`, the `binder` and `massBase` ingredient words, `cookHints`). An outdated folder fails at start with a message naming what is missing.
+- **Rollback:** results stored by this version carry `sourceMinutes` on their steps, which 0.4.1 cannot read. After going back to 0.4.1, a retry or resend of such a job converts the recipe again.
+
 ### Changed
 
-- The measuring cup stays in when the recipe cooks in liquid, however long. It comes out for the roasting program, sautéing in fat, adding through the lid and whipping while watching, and together with the basket on the lid as a splash guard only when liquid should boil off (reducing, jam, chutney, risotto). Before, it came out for every step at 100 °C or more, and a long simmer could boil over. A new check rejects chopping, turbo or puréeing with the cup out and nudges roasting with the cup in and a long open boil of 300 g of liquid or more without a splash guard.
-- A cooking time the source states is programmed as it is, the lower end of a range, instead of having the heat-up time added on top; a doneness check with an optional extension step follows. Cooking liquid is always weighed. The prompt carries a table of official cook times and liquid ratios (`knowledge/cook-times.json`). The heat-up check keeps only its error below half the physical heat-up time.
-- The converter keeps the method of the source recipe: it adds only the steps the machine needs (cup, scale, spatula, transfers, piece sizes, batch splits, the doneness check) and no sautéing, toasting, resting or chilling the source does not have.
+- The measuring cup stays in when the recipe cooks in liquid, however long. It comes out for the roasting program, sautéing in fat, adding through the lid and whipping while watching, and together with the basket on the lid as a splash guard only when liquid should boil off (reducing, jam, chutney, risotto). Before, it came out for every step at 100 °C or more, and a long simmer could boil over. When an answer chops, uses turbo or purées with the cup out, the converter puts the cup back in a text step itself instead of failing the recipe. A new check nudges roasting with the cup in and a long open boil of 300 g of liquid or more without a splash guard.
+- A cooking time the source states is programmed as it is, the lower end of a range, instead of having the heat-up time added on top; a doneness check with an optional extension step follows. Cooking liquid is always weighed. The prompt carries a table of official cook times and liquid ratios (`knowledge/cook-times.json`); when the source gives no time, the model takes the row of that food or of the most similar one. The heat-up check keeps only its error below half the physical heat-up time.
+- The converter keeps the method of the source recipe: it adds only the steps the machine needs (cup, scale, spatula, transfers, piece sizes, batch splits, the doneness check) and no sautéing, toasting, resting or chilling the source does not have. Steps that the source's notes or tips recommend count as part of the source.
 - Firm shaped masses (patties, falafel, potato dough, meatballs) are bound at a speed that moves them, with the spatula and an optional repeat, and by hand in a bowl or in two halves above 1250 g.
 
 ### Added
 
-- Program steps report `sourceMinutes`, the longest time the source states for what they do. Two new checks compare it with the programmed time (more than 5 minutes over) and flag a single step over 40 minutes at 90 °C or more. Stored results of earlier jobs load as before.
+- Program steps report `sourceMinutes`, the longest time in whole minutes the source states for what they do, 0 when it states none. Two new checks compare it with the programmed time (more than 5 minutes over) and flag a single step over 40 minutes at 90 °C or more. Stored results of earlier jobs load as before.
 - When the recipe keeps a cooking-practice choice a check questioned (open boil, time above the source, a very long step, weak binding of a firm mass), a hint for the cook in the recipe's language joins the review hints in the Mealie timeline entry and the job page.
 - `npm run corpus:analyze` also runs the measuring-cup, cook-time and firm-mass analyzers, each also available on its own (`corpus:analyze-measuring-cup`, `corpus:analyze-cook-times`, `corpus:analyze-masses`).
 

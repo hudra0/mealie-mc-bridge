@@ -5,6 +5,7 @@ import {
   COOK_HINT_PARAMS,
   addCookHints,
   cookHintText,
+  coveredBy,
   missingCookHints,
 } from "./cook-hints.js";
 
@@ -38,6 +39,17 @@ describe("cook hints", () => {
       "Schritt 3 kocht offen",
       "Neu",
     ]);
+  });
+
+  it("treats a model hint that names the same numbers as covering the hint", () => {
+    const hint = {
+      key: "sourceTime" as const,
+      params: { step: 20, minutes: 18, sourceMinutes: 4 },
+    };
+    expect(coveredBy(hint, ["18 Minuten statt der genannten 3–4 Minuten."])).toBe(true);
+    expect(coveredBy(hint, ["18 Minuten erhitzen."])).toBe(false);
+    expect(coveredBy(hint, ["118 Minuten statt 40 Minuten."])).toBe(false);
+    expect(coveredBy({ key: "openBoil", params: { step: 3 } }, ["Schritt 3"])).toBe(false);
   });
 
   it("keeps within the limits of the review hints", () => {

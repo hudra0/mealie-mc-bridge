@@ -35,6 +35,19 @@ export function cookHintText(pack: LocalePack, hint: CookHint): string {
   );
 }
 
+// Whether a review hint of the model already says what the cook hint says: it names every
+// number of the hint other than the step ("18 Minuten statt 3-4 Minuten" covers a hint on
+// 18 against 4 minutes). A hint with no such number is never covered this way.
+export function coveredBy(hint: CookHint, reviewHints: readonly string[]): boolean {
+  const numbers = Object.entries(hint.params)
+    .filter(([name]) => name !== "step")
+    .map(([, value]) => String(value));
+  if (numbers.length === 0) return false;
+  return reviewHints.some((text) =>
+    numbers.every((number) => new RegExp(`(?<![\\d.,])${number}(?![\\d])`).test(text)),
+  );
+}
+
 const comparable = (text: string) =>
   text
     .toLowerCase()

@@ -277,9 +277,11 @@ describe("source_time", () => {
     const big = [scale(2000, "Wasser")];
     expect(run(sourceTimeRule, [...big, step(1020, 3)]).nudges).toEqual([]);
     expect(run(sourceTimeRule, [...big, step(1200, 3)]).nudges).toHaveLength(1);
-    // An unknown mass gives no allowance.
+    // Without any known weight there is no allowance; known grams count as a lower bound.
     const unknown = [text("Wasser dazugeben."), step(1020, 3)];
     expect(run(sourceTimeRule, unknown).nudges).toHaveLength(1);
+    const partly = [...big, text("Wasser dazugeben."), step(1020, 3)];
+    expect(run(sourceTimeRule, partly).nudges).toEqual([]);
   });
 
   it("checks other heated programs but not cold steps", () => {

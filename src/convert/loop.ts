@@ -15,7 +15,7 @@ import {
   type RecipeInput,
 } from "../recipe/schema.js";
 import { validateRecipeInput, type ValidationIssue } from "../recipe/validate.js";
-import { addCookHints, cookHintText } from "./cook-hints.js";
+import { addCookHints, cookHintText, coveredBy } from "./cook-hints.js";
 import { DEFAULT_PRICES, estimateCost, type PriceTable } from "./cost.js";
 import { ConversionFailedError } from "./errors.js";
 import { selectTechniques, type Knowledge } from "./knowledge.js";
@@ -251,7 +251,9 @@ export function createConverter(options: ConverterOptions): Converter {
               recipe: validation.recipe,
               warnings: [...warnings, ...sanity.nudges.map(nudgeWarning)],
               cookHints: sanity.nudges.flatMap((issue) =>
-                issue.hint ? [cookHintText(knowledge.pack, issue.hint)] : [],
+                issue.hint && !coveredBy(issue.hint, validation.recipe?.reviewHints ?? [])
+                  ? [cookHintText(knowledge.pack, issue.hint)]
+                  : [],
               ),
             };
             // A recipe whose only problems are nudges is kept: if the nudge round makes it

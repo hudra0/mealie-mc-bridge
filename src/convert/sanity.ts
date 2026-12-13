@@ -165,7 +165,7 @@ export const heatUpRule: SanityRule = {
         findings.push(
           error(
             `${stepPath(index)}.minutes`,
-            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, but that takes at least ${Math.round(tMin)} s; make the step at least ${minutes} min long. A cooking time the source states already includes heating up, so add nothing on top of it`,
+            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, but that takes at least ${Math.round(tMin)} s; make the step at least ${minutes} min long. A cooking time the source states already includes heating up, so add nothing on top of it. Food that goes in hot (straight from the oven or the stove) counts as hot when the text step that adds it says so`,
           ),
         );
       } else if (before.unknown) {
@@ -186,14 +186,16 @@ const sourceMinutesOf = (step: RecipeStep): number | null =>
   "sourceMinutes" in step && typeof step.sourceMinutes === "number" ? step.sourceMinutes : null;
 
 // The longest a heated step may run for the time the source states: that time plus the slack
-// of device-limits.json, and at least tMin plus a little when a known bowl mass cannot be
-// heated in the stated time. Null when the source states no time.
+// of device-limits.json, and at least tMin plus a little when the bowl cannot be heated in
+// the stated time. tMin counts the grams of known weight only, a lower bound when some are
+// unknown, as heat_up does, so the two rules never ask for opposite things. Null when the
+// source states no time.
 function allowedForSource(knowledge: Knowledge, trace: StepTrace): number | null {
   const stated = sourceMinutesOf(trace.step);
   if (stated === null) return null;
   let allowed = stated * 60 + ruleValue(knowledge, "source_time_slack_seconds");
   const { before, step } = trace;
-  if (step.kind !== "roasting" && before.grams > 0 && !before.unknown) {
+  if (step.kind !== "roasting" && before.grams > 0) {
     const tMin = tMinSeconds(
       before.grams,
       stepTemperature(step),
@@ -208,7 +210,7 @@ function allowedForSource(knowledge: Knowledge, trace: StepTrace): number | null
 export const sourceTimeRule: SanityRule = {
   id: "source_time",
   description:
-    "A heated program step runs at most source_time_slack_seconds longer than the time the source states for it (sourceMinutes); a stated time already includes heating up. When the bowl mass is known and the stated time is shorter than heating up, tMin plus source_time_heat_up_slack_seconds is allowed (device-limits.json). Nudge with a hint for the cook.",
+    "A heated program step runs at most source_time_slack_seconds longer than the time the source states for it (sourceMinutes); a stated time already includes heating up. When the stated time is shorter than heating the grams of known weight, tMin plus source_time_heat_up_slack_seconds is allowed (device-limits.json). Nudge with a hint for the cook.",
   check({ knowledge, traces }) {
     const findings: Finding[] = [];
     for (const trace of traces) {

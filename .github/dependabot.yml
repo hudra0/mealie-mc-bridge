@@ -1,17 +1,24 @@
 version: 2
 updates:
+  # Every ecosystem waits 7 days after a release before the bot proposes it.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
   # Major versions of tooling and runtime are upgraded deliberately, not by bot.
+  # Playwright minors too: each one ships a newer Chromium, and the automatic
+  # login is verified on a real account before that upgrade.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       npm-minor-and-patch:
         patterns: ["*"]
@@ -19,10 +26,14 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "playwright"
+        update-types: ["version-update:semver-minor"]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]

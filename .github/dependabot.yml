@@ -13,6 +13,9 @@ updates:
   # Major versions of tooling and runtime are upgraded deliberately, not by bot.
   # Playwright minors too: each one ships a newer Chromium, and the automatic
   # login is verified on a real account before that upgrade.
+  # better-sqlite3 is a native module: a new minor is taken on purpose, after
+  # checking that prebuilt binaries exist for every platform the image and the
+  # development setup use.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -27,6 +30,8 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "playwright"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "better-sqlite3"
         update-types: ["version-update:semver-minor"]
   - package-ecosystem: docker
     directory: /

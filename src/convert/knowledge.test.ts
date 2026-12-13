@@ -171,6 +171,10 @@ describe("loadKnowledge", () => {
     expect(english.units.densities.honey).toBe(1.4);
   });
 
+  it("carries the mass limit for binding a shaped mass", () => {
+    expect(massLimit(knowledge, "mass_bind_max").grams).toBe(1250);
+  });
+
   it("loads a cook-time table whose rows are consistent", async () => {
     const { cookTimes, liquidRatios } = knowledge.cookTimes;
     expect(cookTimes.length).toBeGreaterThan(20);

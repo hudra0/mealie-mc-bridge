@@ -268,6 +268,7 @@ describe("source_time", () => {
 
   it("allows five minutes over the stated time and steps without one", () => {
     expect(run(sourceTimeRule, [...water, step(2100, 30)]).nudges).toEqual([]);
+    expect(run(sourceTimeRule, [...water, step(2101, 30)]).nudges).toHaveLength(1);
     // 0 means the source states no time.
     expect(run(sourceTimeRule, [...water, step(2400, 0)]).nudges).toEqual([]);
     expect(run(sourceTimeRule, [...water, manual(100, 2400, 1)]).nudges).toEqual([]);
@@ -308,6 +309,12 @@ describe("long_step", () => {
 
   it("accepts 40 minutes, lower temperatures and long source times", () => {
     expect(run(longStepRule, [manual(100, 2400, 1)]).nudges).toEqual([]);
+    expect(run(longStepRule, [manual(100, 2401, 1)]).nudges).toHaveLength(1);
+    expect(run(longStepRule, [manual(90, 2401, 1)]).nudges).toHaveLength(1);
+    expect(run(longStepRule, [manual(85, 2401, 1)]).nudges).toEqual([]);
+    // sourceMinutes 39 is under the floor of 40 and within source_time's slack (39 + 5 min).
+    expect(run(longStepRule, [manual(100, 2401, 1, { sourceMinutes: 39 })]).nudges).toHaveLength(1);
+    expect(run(longStepRule, [manual(100, 2401, 1, { sourceMinutes: 40 })]).nudges).toEqual([]);
     expect(run(longStepRule, [manual(85, 3600, 1)]).nudges).toEqual([]);
     expect(run(longStepRule, [manual(100, 3600, 1, { sourceMinutes: 60 })]).nudges).toEqual([]);
   });
@@ -420,6 +427,16 @@ describe("measuring_cup", () => {
     expect(run(measuringCupRule, [water, out, manual(90, 1500, 1)])).toEqual(clean);
     expect(run(measuringCupRule, [scale(250, "Wasser"), out, long])).toEqual(clean);
     expect(run(measuringCupRule, [water, out, back, long])).toEqual(clean);
+  });
+
+  it("uses the exact boil thresholds: 95 °C, 600 s, 300 g", () => {
+    const at = (temperature: number, time: number, liquid: number) =>
+      run(measuringCupRule, [scale(liquid, "Wasser"), out, manual(temperature, time, 1)]).nudges
+        .length;
+    expect(at(95, 600, 300)).toBe(1);
+    expect(at(94, 600, 300)).toBe(0);
+    expect(at(95, 599, 300)).toBe(0);
+    expect(at(95, 600, 299)).toBe(0);
   });
 
   it("skips the boil check when the liquid has no known weight", () => {

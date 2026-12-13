@@ -108,6 +108,11 @@
     "fit": ["^insert", "^attach", "^fit"],
     "remove": ["^remove", "^take out", "^detach"]
   },
+  "steamerPhrases": {
+    "accessory": ["steamer basket", "steamer attachment", "^steamer$"],
+    "fit": ["^attach", "^put", "^place", "^fit", "^set"],
+    "remove": ["^remove", "^take", "^lift", "^detach"]
+  },
   "measuringCupPhrases": {
     "accessory": ["measuring beaker", "measuring cup"],
     "insert": ["^insert", "^put", "^place", "^close", "^replace", "^fit", "^return"],

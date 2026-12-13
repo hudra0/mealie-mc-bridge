@@ -303,7 +303,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Standard phrases
 
-- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+- Measuring cup: it sits in the lid by default. State it once before the first working step ("Den Messbecher in den Deckel einsetzen.", or "Den Messbecher aus dem Deckel entfernen." when that step is the roasting program), then only when its state changes, each phrase in its own text step.
   - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
   - "Den Messbecher aus dem Deckel entfernen." before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning below speed 7 (never with turbo; at that speed or more pour them onto the lid with the cup in), and for whipping with the whisk while watching.
   - "Den Messbecher aus dem Deckel entfernen." together with "Kocheinsatz als Spritzschutz auf den Deckel setzen" only when liquid should boil off: reducing, jam, chutney, risotto.
@@ -497,7 +497,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 
 ## Standard phrases
 
-- Measuring cup: it sits in the lid by default. Name it only when its state changes, each phrase in its own text step.
+- Measuring cup: it sits in the lid by default. State it once before the first working step ("Insert the measuring beaker into the lid.", or "Remove the measuring beaker from the lid." when that step is the roasting program), then only when its state changes, each phrase in its own text step.
   - Keep it in for chopping, mixing, puréeing, turbo, kneading, emulsions, melting and warming, and for simmering, boiling or cooking in liquid (soups, stews, legumes, potatoes, pasta, rice, milk dishes, sauces), however long it cooks.
   - "Remove the measuring beaker from the lid." before the roasting program and before sautéing in fat with little or no liquid, while ingredients run in through the lid opening with the blade turning below speed 7 (never with turbo; at that speed or more pour them onto the lid with the cup in), and for whipping with the whisk while watching.
   - "Remove the measuring beaker from the lid." together with "Put the cooking pot on the lid as a splash guard." only when liquid should boil off: reducing, jam, chutney, risotto.

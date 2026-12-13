@@ -2,6 +2,12 @@
 
 The project follows [semantic versioning](https://semver.org). A tag `vX.Y.Z` builds and publishes the image `ghcr.io/hudra0/mealie-mc-bridge` with the tags `X.Y.Z` and `X.Y`. Every push to `main` publishes `latest` and `sha-<commit>`. Until 1.0, a minor version may change settings or behaviour; such changes are listed here under "Changed" with what to do.
 
+## Unreleased
+
+### Changed
+
+- Every recipe states the measuring cup once, before the first working step that runs with it in, instead of leaving the default to the cook; after that it is named only when it changes. When the model wrote no cup statement before that step, the converter inserts "Den Messbecher in den Deckel einsetzen." itself. The roasting program (whose cup-out the model writes), the steaming program and steps under the steamer attachment get no cup step. A custom `KNOWLEDGE_DIR` needs the new `steamerPhrases` of each locale pack's `phrases.json`.
+
 ## 0.5.1 (2026-12-13)
 
 ### Security

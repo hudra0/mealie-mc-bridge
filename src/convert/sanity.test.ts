@@ -21,6 +21,8 @@ import {
   flourRule,
   heatUpRule,
   ingredientMappingRule,
+  longStepRule,
+  sourceTimeRule,
   ingredientReferencedRule,
   machineStepDescriptionRule,
   measuringCupRule,
@@ -187,8 +189,13 @@ describe("heat_up", () => {
     expect(errors[0]?.message).toContain("1500 g");
   });
 
-  it("warns close to the minimum and accepts enough time", () => {
-    expect(run(heatUpRule, [...water, manual(100, 420, 1)]).warnings).toHaveLength(1);
+  it("accepts anything from half the minimum up, since a stated time includes heating", () => {
+    // tMin for 1500 g is about 686 s; official recipes run a fifth of first heatings below it.
+    expect(run(heatUpRule, [...water, manual(100, 420, 1)])).toEqual({
+      errors: [],
+      warnings: [],
+      nudges: [],
+    });
     expect(run(heatUpRule, [...water, manual(100, 900, 1)])).toEqual({
       errors: [],
       warnings: [],
@@ -225,7 +232,8 @@ describe("heat_up", () => {
     const minimum = Number(/at least (\d+) s/.exec(errors[0]?.message ?? "")?.[1]);
     const suggested = Number(/at least (\d+) min/.exec(errors[0]?.message ?? "")?.[1]);
     expect(suggested * 60).toBeGreaterThanOrEqual(minimum);
-    expect(errors[0]?.message).toContain("about 2.3 times the minimum");
+    expect(errors[0]?.message).toContain("add nothing on top of it");
+    expect(errors[0]?.message).not.toContain("times the minimum");
   });
 
   it("says when part of the mass is unknown", () => {
@@ -237,6 +245,71 @@ describe("heat_up", () => {
     expect(warnings[0]).toMatch(
       /^Step 2 \(customized\): the heat-up time was checked against 100 g/,
     );
+  });
+});
+
+describe("source_time", () => {
+  const water = [scale(500, "Wasser")];
+  const step = (seconds: number, sourceMinutes: number | null) =>
+    manual(100, seconds, 1, { sourceMinutes });
+
+  it("nudges a heated step well over the time the source states, with a hint", () => {
+    const { nudges, errors } = run(sourceTimeRule, [...water, step(2400, 30)]);
+    expect(errors).toEqual([]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.path).toBe("servingSize.steps[1].minutes");
+    expect(nudges[0]?.message).toContain("at most 30 min");
+    expect(nudges[0]?.hint).toEqual({
+      key: "sourceTime",
+      params: { step: 2, minutes: 40, sourceMinutes: 30 },
+    });
+  });
+
+  it("allows five minutes over the stated time and steps without one", () => {
+    expect(run(sourceTimeRule, [...water, step(2100, 30)]).nudges).toEqual([]);
+    expect(run(sourceTimeRule, [...water, step(2400, null)]).nudges).toEqual([]);
+    expect(run(sourceTimeRule, [...water, manual(100, 2400, 1)]).nudges).toEqual([]);
+  });
+
+  it("allows the heat-up time when the stated time is too short to heat the bowl", () => {
+    // 2000 g need about 914 s to boil: a stated 3 min allows tMin + 120 s.
+    const big = [scale(2000, "Wasser")];
+    expect(run(sourceTimeRule, [...big, step(1020, 3)]).nudges).toEqual([]);
+    expect(run(sourceTimeRule, [...big, step(1200, 3)]).nudges).toHaveLength(1);
+    // An unknown mass gives no allowance.
+    const unknown = [text("Wasser dazugeben."), step(1020, 3)];
+    expect(run(sourceTimeRule, unknown).nudges).toHaveLength(1);
+  });
+
+  it("checks other heated programs but not cold steps", () => {
+    const steam: RecipeStep = {
+      kind: "steaming",
+      title: "Dampfgaren",
+      minutes: 40,
+      seconds: 0,
+      sourceMinutes: 20,
+    };
+    expect(run(sourceTimeRule, [scale(1000, "Wasser"), steam]).nudges).toHaveLength(1);
+    expect(run(sourceTimeRule, [manual(0, 600, 4, { sourceMinutes: 1 })]).nudges).toEqual([]);
+  });
+});
+
+describe("long_step", () => {
+  it("nudges a manual step at 90 °C or more over 40 minutes, with a hint", () => {
+    const { nudges } = run(longStepRule, [manual(100, 2700, 1)]);
+    expect(nudges).toHaveLength(1);
+    expect(nudges[0]?.hint).toEqual({ key: "longStep", params: { step: 1, minutes: 45 } });
+    expect(run(longStepRule, [manual(95, 2520, 1, { sourceMinutes: 38 })]).nudges).toHaveLength(1);
+  });
+
+  it("accepts 40 minutes, lower temperatures and long source times", () => {
+    expect(run(longStepRule, [manual(100, 2400, 1)]).nudges).toEqual([]);
+    expect(run(longStepRule, [manual(85, 3600, 1)]).nudges).toEqual([]);
+    expect(run(longStepRule, [manual(100, 3600, 1, { sourceMinutes: 60 })]).nudges).toEqual([]);
+  });
+
+  it("leaves a step over its source time to source_time", () => {
+    expect(run(longStepRule, [manual(100, 2700, 1, { sourceMinutes: 30 })]).nudges).toEqual([]);
   });
 });
 
@@ -1126,6 +1199,8 @@ describe("checkSanity", () => {
   it("runs every rule and keeps each warning once", () => {
     expect(SANITY_RULES.map((rule) => rule.id)).toEqual([
       "heat_up",
+      "source_time",
+      "long_step",
       "bowl_max",
       "bowl_max_foaming",
       "turbo_limits",

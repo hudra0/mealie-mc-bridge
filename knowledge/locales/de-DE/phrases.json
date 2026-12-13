@@ -25,6 +25,7 @@
     "serve": "servieren",
     "preheatOven": "Backofen vorheizen",
     "refillWater": "Wasser nachfüllen",
+    "nextStepIfNeeded": "Bei Bedarf den nächsten Schritt ausführen, ansonsten überspringen.",
     "bowl": "Mixbehälter",
     "and": "und",
     "weighInContainer": "Eine Schüssel auf den Mixbehälter stellen und darin 50 g Milch abwiegen.",
@@ -117,7 +118,9 @@
   },
   "splashGuardPhrases": ["spritzschutz"],
   "cookHints": {
-    "openBoil": "Schritt {step} kocht ohne Messbecher und ohne Spritzschutz. Kocht es über oder spritzt es, den Messbecher einsetzen."
+    "openBoil": "Schritt {step} kocht ohne Messbecher und ohne Spritzschutz. Kocht es über oder spritzt es, den Messbecher einsetzen.",
+    "sourceTime": "Schritt {step} läuft {minutes} Min., das Originalrezept nennt höchstens {sourceMinutes} Min. Den Garzustand früher prüfen.",
+    "longStep": "Schritt {step} läuft {minutes} Min. am Stück. Den Garzustand nach der Hälfte der Zeit prüfen und den Schritt bei Bedarf früher beenden."
   },
   "measureWords": [
     "x$",

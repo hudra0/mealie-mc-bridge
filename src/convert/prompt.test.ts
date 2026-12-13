@@ -101,8 +101,18 @@ describe("buildSystemPrompt", () => {
     expect(system).toContain("- simmer_cook: Simmer or cook in liquid");
     expect(system).not.toContain("### puree_hot_soup");
     expect(system).toContain("about 457 s per kg");
-    expect(system).toContain("at least 0.87 × tMin; below 0.5 × tMin the recipe is rejected");
-    expect(system).toContain("Official first heatings of cold contents run about 2.3 × tMin");
+    expect(system).toContain("shorter than 0.5 × tMin is rejected");
+    expect(system).toContain("already includes heating up, so program it as it is");
+    expect(system).not.toContain("2.3 × tMin");
+    expect(system).not.toContain("0.87");
+    expect(system).toContain(
+      "- Potatoes, bowl, simmered with the liquid, 2-3 cm pieces: 20-25 min, at most 40",
+    );
+    expect(system).toContain(
+      "- Brown, green or Pardina lentils, bowl or cooking basket, 100 °C, dried: 20-25 min, at most 35; 30-35 at 90-95 °C; the doneness check may add up to 15 (rough guide)",
+    );
+    expect(system).toContain("- Risotto rice: 2.4-3\n");
+    expect(system).toContain("sourceMinutes on every program step");
     expect(system).toContain("do not pad them");
     expect(system).toContain(
       "Gram grid for weighed amounts (under 5 g nothing is weighed): 5-10 g",
@@ -243,7 +253,7 @@ describe("prompt helpers", () => {
     expect(steam).toContain("- Time by load: vegetables 900 s (372-3600)");
     const boil = techniqueById(knowledge, "bring_to_boil")!;
     expect(techniqueDetail(boil)).toContain(
-      "- Time formula: max(tMinSeconds(massGrams, 100), 300)",
+      "- Time formula: max(1.5 * tMinSeconds(massGrams, 100), 300)",
     );
     const soup = techniqueById(knowledge, "puree_hot_soup")!;
     expect(techniqueDetail(soup)).toContain("- Alternative: ramp");

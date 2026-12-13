@@ -669,8 +669,9 @@ const specs: Spec[] = [
     speedCap: 3,
     reverse: "true when the liquid contains pieces that must stay whole",
     cup: "in",
-    formula: "max(tMinSeconds(massGrams, 100), 300)",
-    formulaNote: "the step must at least cover the physical heat-up time; see timing-model.json",
+    formula: "max(1.5 * tMinSeconds(massGrams, 100), 300)",
+    formulaNote:
+      "only for food that goes into boiling liquid (pasta, dumplings, semolina, eggs or fish); official boil-only steps run a median 1.7 times tMin, 5 min for about 500 g",
     structure: [
       "Official recipes never title a step this way (0 official steps); they program a 100 °C simmer step long enough to reach the boil.",
     ],
@@ -692,7 +693,7 @@ const specs: Spec[] = [
     structure: [
       "Text step before: the liquid goes in by a scale step (stock, water); name what cooks.",
       "Measuring cup in, however long it cooks (official manual actions at 95-100 °C for 5 min or more that state the cup: 262 in, 88 out, 45 out with the basket as splash guard); take it out only when liquid should boil off, see reduce_open.",
-      "The first heated step after filling must at least cover the heat-up time (official headroom: time/tMin median 2.30, p10 0.87).",
+      "A cooking time the source states, or the cook-time table gives, already includes heating up: program it as it is (official cold starts run a median 1.5 min over a package time). tMin is only the physical lower bound.",
       "Long simmering is often split into two steps at the same temperature: 600 s then 300 s at 100 °C (296 transitions).",
     ],
   },
@@ -756,7 +757,7 @@ const specs: Spec[] = [
     reverse: true,
     cup: "in",
     structure: [
-      "Reverse rotation at speed 1 (reverse in 92.3 % of official steps); the time follows the package cooking time plus about 2 minutes for the heat-up.",
+      "Reverse rotation at speed 1 (reverse in 92.3 % of official steps); the pasta goes into boiling liquid and cooks for its package time (official: package 10 min, programmed 10 min).",
       "Pasta cooks in the sauce or with enough liquid to cover it; keep the total below 3000 g.",
     ],
   },

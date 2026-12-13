@@ -1,6 +1,7 @@
 // Loads the knowledge base the prompt and the plausibility checks use: the language-neutral
 // files in KNOWLEDGE_DIR (cooking techniques, the timing model, densities, recommended
-// device ranges, the converter's own tables, the neutral prompt rules) and the locale pack
+// device ranges, the converter's own tables, the cook-time table, the neutral prompt rules)
+// and the locale pack
 // of the output language under KNOWLEDGE_DIR/locales/<locale>/ (unit vocabulary, phrases,
 // technique wording, language-specific prompt rules). The technique wording of every other
 // pack joins the selection of techniques, so a source recipe in any of those languages finds
@@ -37,6 +38,7 @@ export const KNOWLEDGE_FILES = {
   units: "units.json",
   recommended: "device-limits.json",
   converterRules: "converter-rules.json",
+  cookTimes: "cook-times.json",
   promptRules: "prompt-rules.md",
 } as const;
 
@@ -131,7 +133,6 @@ const timingFileSchema = z.looseObject({
       appliesTo: z.string(),
       condition: z.string(),
       severity: z.string().optional(),
-      typicalFactor: z.number().positive().optional(),
     }),
   ),
   manualCooking: z.looseObject({
@@ -176,7 +177,45 @@ const converterRulesFileSchema = z.looseObject({
   amountBalance: z.looseObject({ tolerance: z.number().min(0).max(1) }),
 });
 
+// Hand-written cook times and liquid ratios of official recipes (cook-times.json).
+const minutesRange = z
+  .tuple([z.number().nonnegative(), z.number().nonnegative()])
+  .refine(([low, high]) => low <= high, "a range runs from low to high");
+const cookTimesFileSchema = z.looseObject({
+  cookTimes: z
+    .array(
+      z.looseObject({
+        id: z.string().min(1),
+        food: z.string().min(1),
+        method: z.string().min(1),
+        pieces: z.string(),
+        typicalMinutes: minutesRange,
+        upperMinutes: z.number().positive(),
+        n: z.number().int().nonnegative(),
+        thin: z.boolean(),
+        note: z.string().optional(),
+      }),
+    )
+    .min(1),
+  liquidRatios: z.looseObject({
+    note: z.string().optional(),
+    rows: z
+      .array(
+        z.looseObject({
+          id: z.string().min(1),
+          food: z.string().min(1),
+          typicalRatio: minutesRange,
+          n: z.number().int().nonnegative(),
+          thin: z.boolean(),
+          note: z.string().optional(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
 export type Technique = z.infer<typeof techniqueSchema>;
+export type CookTimes = z.infer<typeof cookTimesFileSchema>;
 export type TimingModel = z.infer<typeof timingFileSchema>;
 // The unit rules of the output language with the neutral densities.
 export type UnitsKnowledge = PackUnits & { densities: Record<string, number | string> };
@@ -184,14 +223,12 @@ export type RecommendedLimits = z.infer<typeof recommendedFileSchema>;
 export type MassLimit = z.infer<typeof massLimitSchema>;
 
 export interface HeatUpThresholds {
-  // A first heating shorter than errorFactor x tMin is an error, shorter than
-  // warningFactor x tMin a warning.
+  // A first heating shorter than errorFactor x tMin is an error. Longer is fine: a stated
+  // cooking time already includes heating up, and official recipes run a fifth of their
+  // first heatings below tMin.
   errorFactor: number;
-  warningFactor: number;
   // The check applies from this temperature up.
   minTemperature: number;
-  // Median time over tMin of official first heatings, when the timing model states it.
-  typicalFactor?: number;
 }
 
 export interface Knowledge {
@@ -202,6 +239,7 @@ export interface Knowledge {
   timing: TimingModel;
   units: UnitsKnowledge;
   recommended: RecommendedLimits;
+  cookTimes: CookTimes;
   // The neutral prompt rules with the pack's wording filled in, Markdown.
   promptRules: string;
   // The pack's own prompt rules, Markdown.
@@ -248,6 +286,11 @@ export const REQUIRED_RULES = [
   "measuring_cup_open_boil_temperature",
   "measuring_cup_open_boil_seconds",
   "measuring_cup_open_boil_liquid",
+  "source_time_slack_seconds",
+  "source_time_heat_up_slack_seconds",
+  "long_step_temperature",
+  "long_step_seconds",
+  "long_step_source_minutes",
 ] as const;
 export type RequiredRule = (typeof REQUIRED_RULES)[number];
 export const REQUIRED_TECHNIQUES = [...ALWAYS_SELECTED, "sear_roast"] as const;
@@ -308,20 +351,13 @@ function factorOf(condition: string | undefined, id: string): number {
 function heatUpThresholds(timing: TimingModel): HeatUpThresholds {
   const rule = (id: string) => timing.heatUpRules.find((entry) => entry.id === id);
   const error = rule("heatup_too_short");
-  const warning = rule("heatup_short");
   const minTemperature = Number(/temperature\s*>=\s*(\d+)/.exec(error?.appliesTo ?? "")?.[1]);
   if (!Number.isFinite(minTemperature)) {
     throw new KnowledgeError(
       'timing-model.json: heat-up rule heatup_too_short needs "temperature >= N" in appliesTo',
     );
   }
-  const thresholds: HeatUpThresholds = {
-    errorFactor: factorOf(error?.condition, "heatup_too_short"),
-    warningFactor: factorOf(warning?.condition, "heatup_short"),
-    minTemperature,
-  };
-  if (warning?.typicalFactor !== undefined) thresholds.typicalFactor = warning.typicalFactor;
-  return thresholds;
+  return { errorFactor: factorOf(error?.condition, "heatup_too_short"), minTemperature };
 }
 
 export interface KnowledgeTexts {
@@ -330,6 +366,7 @@ export interface KnowledgeTexts {
   units: string;
   recommended: string;
   converterRules: string;
+  cookTimes: string;
   promptRules: string;
 }
 
@@ -372,6 +409,14 @@ export function buildKnowledge(
     files.converterRules,
     F.converterRules,
   );
+  const cookTimes = parseJson(cookTimesFileSchema, files.cookTimes, F.cookTimes);
+  for (const list of [cookTimes.cookTimes, cookTimes.liquidRatios.rows]) {
+    const seen = new Set<string>();
+    for (const row of list) {
+      if (seen.has(row.id)) throw new KnowledgeError(`${F.cookTimes}: ${row.id} is listed twice`);
+      seen.add(row.id);
+    }
+  }
 
   const fill = (where: string) => (text: string) =>
     withPack(where, () => fillPlaceholders(text, pack, where));
@@ -443,6 +488,7 @@ export function buildKnowledge(
     timing,
     units: { ...pack.units, densities: neutralUnits.densities },
     recommended,
+    cookTimes,
     promptRules: markdown(fill(F.promptRules)(files.promptRules), F.promptRules),
     languageRules: fill(`locales/${pack.locale}/prompt-rules.md`)(pack.promptRules),
     heatUp: heatUpThresholds(timing),

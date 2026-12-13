@@ -25,6 +25,7 @@
     "serve": "serve",
     "preheatOven": "Pre-heat the oven",
     "refillWater": "top up the water",
+    "nextStepIfNeeded": "Carry out the next step if necessary; otherwise, skip it.",
     "bowl": "blender jug",
     "and": "and",
     "weighInContainer": "Place a bowl on the blender jug and weigh 50 g milk into it.",
@@ -119,7 +120,9 @@
   },
   "splashGuardPhrases": ["splash guard"],
   "cookHints": {
-    "openBoil": "Step {step} boils without the measuring beaker or a splash guard. If it boils over or splashes, insert the measuring beaker."
+    "openBoil": "Step {step} boils without the measuring beaker or a splash guard. If it boils over or splashes, insert the measuring beaker.",
+    "sourceTime": "Step {step} runs {minutes} min; the original recipe gives at most {sourceMinutes} min. Check whether it is done earlier.",
+    "longStep": "Step {step} runs {minutes} min in one go. Check whether it is done halfway through and stop the step early if it is."
   },
   "measureWords": [
     "x$",

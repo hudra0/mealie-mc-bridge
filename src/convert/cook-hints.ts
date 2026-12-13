@@ -8,6 +8,8 @@ import type { LocalePack } from "../locale/pack.js";
 // Every hint a rule may give, with the parameters its text may name as {name}.
 export const COOK_HINT_PARAMS = {
   openBoil: ["step"],
+  sourceTime: ["step", "minutes", "sourceMinutes"],
+  longStep: ["step", "minutes"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CookHintKey = keyof typeof COOK_HINT_PARAMS;

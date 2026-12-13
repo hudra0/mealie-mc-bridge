@@ -34,6 +34,7 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 - "{{phrase:throughLid}}": adding liquid or butter while the blade runs. Oil for an emulsion goes onto the lid instead (see Dough).
 - "{{phrase:intoBowl}}" and "{{phrase:add}}": the standard adding verbs.
 - "{{phrase:transfer}}", "{{phrase:setAside}}": freeing the bowl after chopping. "{{phrase:rinseBowl}}": after a transfer, before a different preparation.
+- "{{phrase:nextStepIfNeeded}}": a text step right before an optional working step, such as the extension after a doneness check or a repeat run.
 - "{{phrase:season}}" after the last cooking step; "{{phrase:cool}}", "{{phrase:serve}}", "{{phrase:preheatOven}}" for finishing and outside work; "{{phrase:refillWater}}" during long steaming.
 
 ## Typical sequences
@@ -78,15 +79,21 @@ Condensed rules for the converter's system prompt. They are derived from the kno
 ## Simmering, sauces and soups
 
 - Simmer or cook in liquid at 100 °C, speed 1 (at most 3), 420 s (120-1200 s), measuring cup in; the cooking goal sets the time. Reverse when pieces must stay whole; forward when the contents are puréed later.
-- Every heated step on cold contents must cover the heat-up time of the Timing section. That includes the step after cold liquid was added to sautéed food: a litre of stock cools the bowl down again.
 - Reduce or boil down with the measuring cup out and the cooking basket on the lid as splash guard: 100 °C (95-120), speed 1-2, 720 s (300-2700 s). For a reduction keep the measuring cup out and extend the simmering time by these seconds; do not estimate the evaporation loss. Never reduce soups.
 - Thicken (roux, béchamel, starch) at 100 °C (95-120 °C), speed 1-3, 240 s (120-720 s): starch needs at least 95 °C for at least 120 s. Add thickeners in the last 2-3 minutes or stir them into cold liquid first.
 - Heat milk and cream at 100 °C, speed 1-3, as official recipes do; keep foaming contents below the foaming limit. Egg-yolk mixtures (custard, sabayon, egg liqueur) at 70-80 °C, speed 3, 480 s (300-720 s); 70 °C when alcohol is in the bowl. Milk rice and pudding at 80-100 °C, speed 2-3, 480 s (240-1800 s); milk rice in reverse.
 - Stir Schmand, sour cream or crème fraîche into a hot soup or sauce at the end without heat: speed 3 for 15-20 s, reverse when there are pieces. When it must heat again, at most 90 °C, speed 2-3, 120-180 s.
-- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Risotto cooks with the measuring cup out and the basket on the lid as splash guard; one-pot pasta with the cup in. Pasta time is the package time plus about 2 minutes.
+- Risotto and one-pot pasta at 100 °C, speed 1, always reverse. Risotto cooks with the measuring cup out and the basket on the lid as splash guard; one-pot pasta with the cup in. Pasta cooks for its package time once the liquid boils.
 - Jam at 100 °C (95-120), speed 2, 600 s (180-1500 s), measuring cup out, basket on the lid, at most 2500 g in the bowl.
 - Melt chocolate at 50 °C, speed 1, 90-150 s; butter tolerates up to 100 °C. Warm milk and other liquids at 90-100 °C, speed 1-2, measuring cup in.
 - Simmer, poach and cook pasta or rice at 100 °C, and set egg mixtures in a bowl in the basket at 100 °C. Settings of 105-130 °C with liquid in the bowl are for jam, reducing and steaming in manual mode while a sauce cooks below (120 °C): the contents stay at the boiling point and boil harder.
+
+## Cooking times and doneness
+
+- A cooking time the source states is the total heated time of that stage, heating up included: program it as it is and add no heat-up time. For a range ("25-30 minutes") program the lower end. When the source gives no number ("until soft"), take the cook-time table of the Timing section. Food the machine chopped, or pieces of 2 cm or less, never needs more than the table value.
+- Add a separate bring-to-the-boil step only for food that must go into boiling liquid: pasta, gnocchi and dumplings, semolina or polenta stirred into hot milk or stock, eggs or fish that go into simmering liquid. It lasts about 1.5 × tMin. Everything else starts cold together with its liquid; its cooking time already covers heating up.
+- Doneness check: after potatoes, legumes, rice, grains or cabbage cook to doneness in the bowl or the basket, and whenever the source gives a range or says "until done", add a text step asking the cook to check (whether the lentils are soft, say), then the text step "{{phrase:nextStepIfNeeded}}", then one optional working step with the same settings: 3-5 min, or the difference to the upper end of the source range, at most 15 min for dried legumes. It carries the same sourceMinutes as the main step.
+- Weigh cooking liquid; never write "cover with water". When the source leaves the amount open, choose grams from the liquid ratios of the Timing section (the typical value) for food that cooks in the liquid, or 500 g of water under the basket for stages up to 20 min and 1000 g otherwise. Add it with a scale step and name the estimate in reviewHints.
 
 ## Dough
 

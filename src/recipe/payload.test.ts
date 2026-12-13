@@ -38,6 +38,19 @@ describe("buildMcPayload", () => {
     expect(payload).toMatchSnapshot();
   });
 
+  it("leaves sourceMinutes out of the payload", () => {
+    const plain = sample();
+    const marked = sample();
+    for (const step of marked.servingSize.steps) {
+      if ("minutes" in step) Object.assign(step, { sourceMinutes: 25 });
+    }
+    const json = JSON.stringify(buildMcPayload(marked, limits, { locale: de, status: "draft" }));
+    expect(json).not.toContain("sourceMinutes");
+    expect(json).toBe(
+      JSON.stringify(buildMcPayload(plain, limits, { locale: de, status: "draft" })),
+    );
+  });
+
   it("sets the constant fields the server expects", () => {
     const payload = buildMcPayload(sample(), limits, { locale: de, status: "draft" });
     expect(payload).toMatchObject({

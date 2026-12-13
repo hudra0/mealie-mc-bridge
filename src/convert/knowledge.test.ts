@@ -37,6 +37,7 @@ async function texts(): Promise<KnowledgeTexts> {
     units: await read(F.units),
     recommended: await read(F.recommended),
     converterRules: await read(F.converterRules),
+    cookTimes: await read(F.cookTimes),
     promptRules: await read(F.promptRules),
   };
 }
@@ -58,12 +59,7 @@ const food = (name: string): NormalizedIngredient => ({
 describe("loadKnowledge", () => {
   it("loads the knowledge base of the repository", () => {
     expect(knowledge.techniques).toHaveLength(45);
-    expect(knowledge.heatUp).toEqual({
-      errorFactor: 0.5,
-      warningFactor: 0.87,
-      minTemperature: 90,
-      typicalFactor: 2.3,
-    });
+    expect(knowledge.heatUp).toEqual({ errorFactor: 0.5, minTemperature: 90 });
     expect(knowledge.amountTolerance).toBe(0.1);
     expect(knowledge.text.cupLiquidWords).toEqual(expect.arrayContaining(["brühe", "broth"]));
     expect(knowledge.locale).toBe("de-DE");
@@ -140,10 +136,10 @@ describe("loadKnowledge", () => {
     const vague = {
       ...timing,
       heatUpRules: timing.heatUpRules.map((rule) =>
-        rule.id === "heatup_short" ? { ...rule, condition: "too short" } : rule,
+        rule.id === "heatup_too_short" ? { ...rule, condition: "too short" } : rule,
       ),
     };
-    expect(() => build({ ...base, timing: JSON.stringify(vague) })).toThrow("heatup_short");
+    expect(() => build({ ...base, timing: JSON.stringify(vague) })).toThrow("heatup_too_short");
 
     const recommended = JSON.parse(base.recommended) as { rules: { id: string }[] };
     const noWhisk = {
@@ -173,6 +169,20 @@ describe("loadKnowledge", () => {
       "tsp",
     );
     expect(english.units.densities.honey).toBe(1.4);
+  });
+
+  it("loads a cook-time table whose rows are consistent", async () => {
+    const { cookTimes, liquidRatios } = knowledge.cookTimes;
+    expect(cookTimes.length).toBeGreaterThan(20);
+    for (const row of cookTimes) {
+      expect(row.typicalMinutes[1], row.id).toBeLessThanOrEqual(row.upperMinutes);
+      if (row.n < 10) expect(row.thin, row.id).toBe(true);
+    }
+    for (const row of liquidRatios.rows) if (row.n < 10) expect(row.thin, row.id).toBe(true);
+    const base = await texts();
+    const table = JSON.parse(base.cookTimes) as { cookTimes: unknown[] };
+    const twice = { ...table, cookTimes: [...table.cookTimes, table.cookTimes[0]] };
+    expect(() => build({ ...base, cookTimes: JSON.stringify(twice) })).toThrow("listed twice");
   });
 
   it("rejects a placeholder the pack cannot fill and a missing standard phrase", async () => {

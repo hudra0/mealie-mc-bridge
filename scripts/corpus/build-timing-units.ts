@@ -140,18 +140,12 @@ export function buildTimingModel(input: TimingUnitsInput) {
         evidence: `${percent(firstHeating.shareBelowHalfTMin, "heating.physics.customized.firstHeating.shareBelowHalfTMin")} % of ${firstHeating.n} first heatings in the corpus fall below half of tMin.`,
       },
       {
-        id: "heatup_short",
-        appliesTo: "same as heatup_too_short",
-        condition: "timeSeconds < 0.87 * tMinSeconds(massGrams, temperature)",
-        severity: "warning",
-        typicalFactor: round(
-          required(
-            firstHeating.ratioOfficial.median,
-            "heating.physics.customized.firstHeating.ratioOfficial.median",
-          ),
-          1,
-        ),
-        evidence: `0.87 is the p10 of time/tMin over ${firstHeating.ratioOfficial.n} official first heatings (median ${required(firstHeating.ratioOfficial.median, "heating.physics.customized.firstHeating.ratioOfficial.median")}, median headroom ${round(required(firstHeating.headroomSecondsOfficial.median, "heating.physics.customized.firstHeating.headroomSecondsOfficial.median"))} s above tMin).`,
+        id: "stated_time_includes_heat_up",
+        appliesTo: "heated step whose cooking time the source states or the cook-time table gives",
+        condition:
+          "program the stated time as it is: it already includes heating up, so add nothing on top of it; tMin is only the physical minimum",
+        evidence:
+          "61 official cook stages name a package time: programmed median 1.17 times it (1.06 from cold, a median 1.5 min more, although heating up takes a median 9.5 min); 84 % stay within 5 min of it. Cold starts are not longer than hot starts (potatoes 20 against 25 min). corpus:analyze-cook-times.",
       },
       {
         id: "content_already_hot",

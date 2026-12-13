@@ -272,6 +272,37 @@ describe("recipeInputJsonSchema", () => {
     expect((steps.oneOf ?? steps.anyOf ?? []).length).toBe(STEP_KINDS.length);
   });
 
+  it("asks for sourceMinutes on every timed program and still reads answers without it", () => {
+    const schema = recipeInputJsonSchema() as {
+      properties: { servingSize: { properties: { steps: { items: Json } } } };
+    };
+    const items = schema.properties.servingSize.properties.steps.items as {
+      oneOf?: Json[];
+      anyOf?: Json[];
+    };
+    const variants = (items.oneOf ?? items.anyOf ?? []) as {
+      properties: Record<string, Json & { enum?: string[]; const?: string }>;
+      required?: string[];
+    }[];
+    const kindOf = (variant: (typeof variants)[number]) =>
+      variant.properties.kind?.const ?? variant.properties.kind?.enum?.[0];
+    const asked = variants
+      .filter((variant) => variant.required?.includes("sourceMinutes"))
+      .map(kindOf);
+    expect(asked).toEqual(expect.arrayContaining(["customized", "roasting", "steaming"]));
+    expect(asked).not.toContain("text");
+    expect(asked).not.toContain("scale");
+    expect(asked).not.toContain("turbo");
+    const step = { kind: "customized", title: "Kochen", temperature: 100, minutes: 25, seconds: 0 };
+    const manual = { ...step, speed: 1, rotation: "left" };
+    expect(StepSchema.parse(manual)).toEqual(manual);
+    expect(StepSchema.parse({ ...manual, sourceMinutes: null })).toMatchObject({
+      sourceMinutes: null,
+    });
+    expect(StepSchema.parse({ ...manual, sourceMinutes: 30 })).toMatchObject({ sourceMinutes: 30 });
+    expect(StepSchema.safeParse({ ...manual, sourceMinutes: -1 }).success).toBe(false);
+  });
+
   it("names no unit or serving words of one language, so every locale can use it", () => {
     const text = JSON.stringify(recipeInputJsonSchema(undefined, { locale: "en-US" }));
     for (const word of ["EL", "TL", "Tl", "El", "Prise", "Stück", "Portionen", "Rühraufsatz"]) {

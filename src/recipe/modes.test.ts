@@ -52,9 +52,10 @@ describe("mode table against the knowledge file", () => {
       if (kind === "text") continue;
       const mode = limits.mode(kind);
       if (!mode) throw new Error(`no knowledge entry for ${kind}`);
-      // accessory only feeds the validator's conditions; it is not an API setting.
+      // accessory only feeds the validator's conditions and sourceMinutes a plausibility
+      // rule; neither is an API setting.
       const fields = Object.keys(option.shape).filter(
-        (key) => !["kind", "title", "description", "accessory"].includes(key),
+        (key) => !["kind", "title", "description", "accessory", "sourceMinutes"].includes(key),
       );
       const expected = new Set<string>();
       for (const key of mode.deviceSettingsKeys ?? []) {

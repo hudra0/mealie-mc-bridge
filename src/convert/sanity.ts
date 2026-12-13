@@ -145,9 +145,9 @@ function firstOfRuns(
 export const heatUpRule: SanityRule = {
   id: "heat_up",
   description:
-    "A heated manual step on contents below the rule temperature (cold, or cooled down by cold additions) must last long enough to heat them (timing-model.json heatUpRules).",
+    "A heated manual step on contents below the rule temperature (cold, or cooled down by cold additions) must not be far shorter than the physical heat-up time (timing-model.json heatUpRules). Longer is never reported: a stated cooking time already includes heating up.",
   check({ knowledge, traces }) {
-    const { errorFactor, warningFactor, minTemperature, typicalFactor } = knowledge.heatUp;
+    const { errorFactor, minTemperature } = knowledge.heatUp;
     const constants = knowledge.timing.constants;
     const findings: Finding[] = [];
     for (const { step, before, index } of traces) {
@@ -161,22 +161,11 @@ export const heatUpRule: SanityRule = {
       const from = start > constants.startTemperatureC ? ` from about ${start} °C` : "";
       const label = stepLabel(index, step);
       const minutes = Math.ceil(tMin / 60);
-      const typical =
-        typicalFactor !== undefined
-          ? ` (official recipes give about ${typicalFactor} times the minimum, here about ${Math.round((typicalFactor * tMin) / 60)} min)`
-          : "";
       if (time < errorFactor * tMin) {
         findings.push(
           error(
             `${stepPath(index)}.minutes`,
-            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, but that takes at least ${Math.round(tMin)} s; make the step at least ${minutes} min long${typical}`,
-          ),
-        );
-      } else if (time < warningFactor * tMin) {
-        findings.push(
-          warning(
-            `${stepPath(index)}.minutes`,
-            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, close to the physical minimum of ${Math.round(tMin)} s; check that it is long enough`,
+            `${label} heats about ${grams} g${from} to ${step.temperature} °C in ${time} s, but that takes at least ${Math.round(tMin)} s; make the step at least ${minutes} min long. A cooking time the source states already includes heating up, so add nothing on top of it`,
           ),
         );
       } else if (before.unknown) {
@@ -187,6 +176,86 @@ export const heatUpRule: SanityRule = {
           ),
         );
       }
+    }
+    return findings;
+  },
+};
+
+// The source time a step reports (sourceMinutes), or null.
+const sourceMinutesOf = (step: RecipeStep): number | null =>
+  "sourceMinutes" in step && typeof step.sourceMinutes === "number" ? step.sourceMinutes : null;
+
+// The longest a heated step may run for the time the source states: that time plus the slack
+// of device-limits.json, and at least tMin plus a little when a known bowl mass cannot be
+// heated in the stated time. Null when the source states no time.
+function allowedForSource(knowledge: Knowledge, trace: StepTrace): number | null {
+  const stated = sourceMinutesOf(trace.step);
+  if (stated === null) return null;
+  let allowed = stated * 60 + ruleValue(knowledge, "source_time_slack_seconds");
+  const { before, step } = trace;
+  if (step.kind !== "roasting" && before.grams > 0 && !before.unknown) {
+    const tMin = tMinSeconds(
+      before.grams,
+      stepTemperature(step),
+      knowledge.timing.constants,
+      before.temperature,
+    );
+    allowed = Math.max(allowed, tMin + ruleValue(knowledge, "source_time_heat_up_slack_seconds"));
+  }
+  return allowed;
+}
+
+export const sourceTimeRule: SanityRule = {
+  id: "source_time",
+  description:
+    "A heated program step runs at most source_time_slack_seconds longer than the time the source states for it (sourceMinutes); a stated time already includes heating up. When the bowl mass is known and the stated time is shorter than heating up, tMin plus source_time_heat_up_slack_seconds is allowed (device-limits.json). Nudge with a hint for the cook.",
+  check({ knowledge, traces }) {
+    const findings: Finding[] = [];
+    for (const trace of traces) {
+      const { step, index } = trace;
+      if (!isHeated(step)) continue;
+      const allowed = allowedForSource(knowledge, trace);
+      const stated = sourceMinutesOf(step);
+      const time = seconds(step);
+      if (allowed === null || stated === null || time <= allowed) continue;
+      const minutes = Math.round(time / 60);
+      findings.push(
+        nudge(
+          `${stepPath(index)}.minutes`,
+          `${stepLabel(index, step)} heats for ${minutes} min, but the source states at most ${stated} min for it (sourceMinutes). A stated time already includes heating up: program it as it is, the lower end of a range, and put the rest of a range into an optional step after the doneness check (${ruleEvidence(knowledge, "source_time_slack_seconds")})`,
+          { key: "sourceTime", params: { step: index + 1, minutes, sourceMinutes: stated } },
+        ),
+      );
+    }
+    return findings;
+  },
+};
+
+export const longStepRule: SanityRule = {
+  id: "long_step",
+  description:
+    "A manual step at long_step_temperature or more runs at most long_step_seconds, unless the source states long_step_source_minutes or more for it (device-limits.json). Steps that source_time already reports are skipped. Nudge with a hint for the cook.",
+  check({ knowledge, traces }) {
+    const temperature = ruleValue(knowledge, "long_step_temperature");
+    const longest = ruleValue(knowledge, "long_step_seconds");
+    const sourceFloor = ruleValue(knowledge, "long_step_source_minutes");
+    const findings: Finding[] = [];
+    for (const trace of traces) {
+      const { step, index } = trace;
+      if (step.kind !== "customized" || step.temperature < temperature) continue;
+      const time = seconds(step);
+      const stated = sourceMinutesOf(step);
+      if (time <= longest || (stated !== null && stated >= sourceFloor)) continue;
+      const allowed = allowedForSource(knowledge, trace);
+      if (allowed !== null && time > allowed) continue;
+      const minutes = Math.round(time / 60);
+      findings.push(
+        nudge(
+          `${stepPath(index)}.minutes`,
+          `${stepLabel(index, step)} cooks for ${minutes} min in one step. Check the time against the cook-time table of the Timing section: the stated or table time already includes heating up, and steps over ${Math.round(longest / 60)} min are for stewing meat and dried legumes (${ruleEvidence(knowledge, "long_step_seconds")})`,
+          { key: "longStep", params: { step: index + 1, minutes } },
+        ),
+      );
     }
     return findings;
   },
@@ -1056,6 +1125,8 @@ export const textStepTitleRule: SanityRule = {
 
 export const SANITY_RULES: readonly SanityRule[] = [
   heatUpRule,
+  sourceTimeRule,
+  longStepRule,
   bowlMaxRule,
   bowlMaxFoamingRule,
   turboRule,

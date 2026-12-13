@@ -541,6 +541,50 @@ export function buildDeviceLimits(input: DeviceLimitsInput) {
         sources: ["bridge style choice"],
       },
       {
+        id: "source_time_slack_seconds",
+        rule: "a heated step runs at most this many seconds longer than the time the source states for it (sourceMinutes, the upper end of a range); when the bowl mass is known, at least tMin plus source_time_heat_up_slack_seconds is allowed",
+        value: 300,
+        severity: "nudge",
+        sources: [
+          "corpus:analyze-cook-times",
+          "field report: lentils done after 20 of 40 programmed minutes",
+        ],
+        corpus:
+          "61 official cook stages name a package time: programmed a median 2 min longer (1.5 min from cold), 84 % at most 5 min longer.",
+      },
+      {
+        id: "source_time_heat_up_slack_seconds",
+        rule: "when the stated time is shorter than the physical heat-up time, the step may run tMin plus this many seconds",
+        value: 120,
+        severity: "nudge",
+        sources: ["bridge rule"],
+        corpus:
+          "A stated time below tMin cannot be programmed as it is; two minutes at the boil cover a short stated time.",
+      },
+      {
+        id: "long_step_temperature",
+        rule: "long_step_seconds applies to manual steps at this temperature or more",
+        value: 90,
+        severity: "nudge",
+        sources: ["corpus:analyze-cook-times"],
+      },
+      {
+        id: "long_step_seconds",
+        rule: "a manual step at long_step_temperature or more runs at most this many seconds, unless the source states a time of long_step_source_minutes or more",
+        value: 2400,
+        severity: "nudge",
+        sources: ["corpus:analyze-cook-times"],
+        corpus:
+          "22 of 640 official manual steps at 95-100 °C (3.4 %) run longer than 40 min: stewing meat, dried legumes, red cabbage, milk rice and stocks.",
+      },
+      {
+        id: "long_step_source_minutes",
+        rule: "a stated source time from which long_step_seconds does not apply",
+        value: 40,
+        severity: "nudge",
+        sources: ["corpus:analyze-cook-times"],
+      },
+      {
         id: "measuring_cup_chop_speed",
         rule: "turbo, the puree program and cold manual steps at this speed or more run with the measuring cup in",
         value: 7,
